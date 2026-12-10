@@ -69,15 +69,17 @@ const cDetails=[
  'Die Magnetfelder der gleichsinnig durchflossenen Windungen überlagern und verstärken sich im Inneren. Bei gleicher Stromstärke führen mehr dicht benachbarte Windungen zu einem stärkeren Magnetfeld.'
 ];
 function twoLoops(){let k=step-9,s=defs;
- const positions=k===0?[300]:k===1?[260,340]:[195,265,335,405];
  s+=`<path d="M110 190H500" fill="none" stroke="#b4c1ca" stroke-width="2" stroke-dasharray="6 6"/>`;
- for(const x of positions)s+=`<ellipse cx="${x}" cy="190" rx="42" ry="92" fill="none" stroke="#8999a4" stroke-width="5"/>`;
- if(k>=2){for(let j=0;j<positions.length-1;j++)s+=`<path d="M${positions[j]} 282 H${positions[j+1]}" fill="none" stroke="#8999a4" stroke-width="5" stroke-linecap="round"/>`;}
- if(k===0)s+=arrow(365,190,235,190,'blue');
- if(k===1){s+=arrow(320,180,210,180,'blue');s+=arrow(390,200,280,200,'blue')}
- if(k>=2){s+=`<path d="M${positions[0]} 282v35 M${positions[positions.length-1]} 282v35" stroke="#8999a4" stroke-width="5" fill="none"/>`;
-   if(k===2)s+=arrow(405,190,195,190,'blue');
-   if(k===3){for(const y of [170,183,196,209])s+=`<path d="M415 ${y}H185" fill="none" stroke="#087bb9" stroke-width="2.5" marker-end="url(#blue)"/>`;}
+ if(k<2){const positions=k===0?[300]:[260,340];
+  for(const x of positions)s+=`<ellipse cx="${x}" cy="190" rx="42" ry="92" fill="none" stroke="#8999a4" stroke-width="5"/>`;
+  if(k===0)s+=arrow(365,190,235,190,'blue');
+  else{s+=arrow(320,180,210,180,'blue');s+=arrow(390,200,280,200,'blue')}
+ }else{
+  // Ein einziger fortlaufender Schraubengang in Schrägprojektion, mit zwei Anschlüssen.
+  const points=[];for(let j=0;j<=240;j++){const t=4*j/240,a=2*Math.PI*t+Math.PI/2;points.push(`${j?'L':'M'}${(190+65*t+35*Math.cos(a)).toFixed(2)} ${(190+92*Math.sin(a)).toFixed(2)}`)}
+  s+=`<path d="M190 320V282 ${points.join(' ')} L450 320" fill="none" stroke="#8999a4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if(k===2)s+=arrow(430,190,185,190,'blue');
+  if(k===3){for(const y of [170,183,196,209])s+=`<path d="M430 ${y}H180" fill="none" stroke="#087bb9" stroke-width="2.5" marker-end="url(#blue)"/>`;}
  }
  return s;
 }
