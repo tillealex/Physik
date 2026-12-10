@@ -69,17 +69,23 @@ const cDetails=[
  'Die Magnetfelder der gleichsinnig durchflossenen Windungen überlagern und verstärken sich im Inneren. Bei gleicher Stromstärke führen mehr dicht benachbarte Windungen zu einem stärkeren Magnetfeld.'
 ];
 function twoLoops(){let k=step-9,s=defs;
- s+=`<path d="M110 190H500" fill="none" stroke="#b4c1ca" stroke-width="2" stroke-dasharray="6 6"/>`;
- if(k<2){const positions=k===0?[300]:[260,340];
-  for(const x of positions)s+=`<ellipse cx="${x}" cy="190" rx="42" ry="92" fill="none" stroke="#8999a4" stroke-width="5"/>`;
-  if(k===0)s+=arrow(365,190,235,190,'blue');
-  else{s+=arrow(320,180,210,180,'blue');s+=arrow(390,200,280,200,'blue')}
+ // Dieselbe räumliche Leiterschleife wie in den Aufgaben 1 und 2.
+ const loopShape='M269 287 C239 259 213 189 225 145 C235 106 250 64 274 61 C315 54 375 123 380 210 C383 250 372 284 349 304';
+ const ink='#8999a4';
+ if(k===0){
+  s+=`<g transform="translate(55 22) scale(.8)"><path d="${loopShape} M269 287v58 M349 304v58" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M403 183 Q290 211 205 236" fill="none" stroke="#087bb9" stroke-width="4" marker-end="url(#blue)"/></g>`;
+ }else if(k===1){
+  s+=`<g transform="translate(35 45) scale(.7)">`;
+  for(let j=1;j>=0;j--)s+=`<path d="${loopShape}" transform="translate(${j*80} ${j*17})" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+  s+=`<path d="M403 183 Q290 211 205 236 M483 200 Q370 228 285 253" fill="none" stroke="#087bb9" stroke-width="4" marker-end="url(#blue)"/></g>`;
  }else{
-  // Ein einziger fortlaufender Schraubengang in Schrägprojektion, mit zwei Anschlüssen.
-  const points=[];for(let j=0;j<=240;j++){const t=4*j/240,a=2*Math.PI*t+Math.PI/2;points.push(`${j?'L':'M'}${(190+65*t+35*Math.cos(a)).toFixed(2)} ${(190+92*Math.sin(a)).toFixed(2)}`)}
-  s+=`<path d="M190 320V282 ${points.join(' ')} L450 320" fill="none" stroke="#8999a4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
-  if(k===2)s+=arrow(430,190,185,190,'blue');
-  if(k===3){for(const y of [170,183,196,209])s+=`<path d="M430 ${y}H180" fill="none" stroke="#087bb9" stroke-width="2.5" marker-end="url(#blue)"/>`;}
+  // Aufeinanderfolgende Kopien der originalen offenen Schleifenkurve treffen sich an ihren Endpunkten.
+  let d='M269 345 L269 287';
+  for(let j=0;j<4;j++){let dx=80*j,dy=17*j;d+=` C${239+dx} ${259+dy} ${213+dx} ${189+dy} ${225+dx} ${145+dy} C${235+dx} ${106+dy} ${250+dx} ${64+dy} ${274+dx} ${61+dy} C${315+dx} ${54+dy} ${375+dx} ${123+dy} ${380+dx} ${210+dy} C${383+dx} ${250+dy} ${372+dx} ${284+dy} ${349+dx} ${304+dy}`}
+  d+=' L589 413';
+  s+=`<g transform="translate(10 25) scale(.65)"><path d="${d}" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  if(k===2)s+=`<path d="M430 171 Q310 201 165 235" fill="none" stroke="#087bb9" stroke-width="4" marker-end="url(#blue)"/>`;
+  if(k===3){for(const dy of [-12,-4,4,12])s+=`<path d="M430 ${171+dy} Q310 ${201+dy} 165 ${235+dy}" fill="none" stroke="#087bb9" stroke-width="2.5" marker-end="url(#blue)"/>`;}
  }
  return s;
 }
