@@ -61,28 +61,32 @@ if(step>=6){
 }
 return s;}
 const titles=['Ausgangslage','P₁: Elektronenrichtung','P₁: Magnetfeld','P₂: Elektronenrichtung','P₂: Magnetfeld','Überlagerung im Inneren','Feld von P₁','Feld von P₂','Überlagerung'];const details=['Analysiere die Bewegungsrichtung der Elektronen und nutze die Linke-Hand-Regel.','Bei P₁ bewegen sich die Elektronen nach oben. Richte den Daumen der linken Hand in diese Richtung.','Die gekrümmten Finger zeigen die Richtung der Feldlinie. Im Inneren zeigt es entlang der gemeinsamen Feldrichtung.','Bei P₂ bewegen sich die Elektronen nach unten. Drehe die linke Hand entsprechend.','Auch bei P₂ zeigen die gekrümmten Finger die Feldrichtung. Im Inneren zeigt es entlang der gemeinsamen Feldrichtung.','In der Aufsicht zeigen die Feldlinien zwischen P₁ und P₂ in dieselbe Richtung. Diese Richtung stellt der gerade Pfeil in der räumlichen Ansicht dar.','Das Leiterstück bei P₁ erzeugt im Inneren der Schleife ein Magnetfeld. Seine Richtung zeigt der erste Pfeil.','Auch das Leiterstück bei P₂ erzeugt dort ein Magnetfeld. Beide Feldbeiträge zeigen in dieselbe Richtung.','Die Magnetfelder überlagern und verstärken sich im Inneren. Das stärkere Feld wird durch eine größere Feldliniendichte dargestellt.'];
-const cTitles=['Aufbau','Gleichsinniger Stromumlauf','Gegensinniger Stromumlauf','Spule'];
-const cDetails=['Zwei gleiche Leiterschleifen liegen auf einer gemeinsamen Achse. Die Stromstärken sind gleich groß.','Bei gleichsinnigem technischen Stromumlauf zeigen die Magnetfelder bei M in dieselbe Richtung und verstärken sich.','Bei gegensinnigem Stromumlauf zeigen die Magnetfelder bei M entgegengesetzt. Bei gleichen Schleifen und gleichen Stromstärken heben sie sich dort auf.','Verbindet man die Leiterschleifen zu aufeinanderfolgenden Windungen einer Spule, ist der Stromumlauf gleichsinnig. Die Feldbeiträge verstärken sich im Inneren.'];
+const cTitles=['Eine Leiterschleife','Weitere Windungen','Eine Spule entsteht','Magnetfeld im Inneren'];
+const cDetails=[
+ 'Eine stromdurchflossene Leiterschleife erzeugt ein Magnetfeld. Im Inneren zeigt die dargestellte Feldrichtung nach links.',
+ 'Stelle dir weitere gleich ausgerichtete Leiterschleifen dicht hinter der ersten vor. Jede trägt zu einem Magnetfeld in derselben Richtung bei.',
+ 'Verbindet man die Leiterschleifen zu einem fortlaufend gewickelten Leiter, entstehen aufeinanderfolgende Windungen: eine Spule.',
+ 'Die Magnetfelder der gleichsinnig durchflossenen Windungen überlagern und verstärken sich im Inneren. Bei gleicher Stromstärke führen mehr dicht benachbarte Windungen zu einem stärkeren Magnetfeld.'
+];
 function twoLoops(){let k=step-9,s=defs;
- s+=`<path d="M80 236L525 125" stroke="#9aa8b2" stroke-width="2" stroke-dasharray="6 6"/>`;
- const shape=`M30 101 A65 112 0 1 0 -30 101 L-30 145 M30 101 L30 145`;
- s+=`<path d="${shape}" transform="translate(340 170)" fill="none" stroke="#8999a4" stroke-width="5" stroke-linecap="round"/>`;
- s+=`<path d="${shape}" transform="translate(260 190)" fill="none" stroke="white" stroke-width="9" stroke-linecap="round"/><path d="${shape}" transform="translate(260 190)" fill="none" stroke="#8999a4" stroke-width="5" stroke-linecap="round"/>`;
- if(k===3)s+=`<path d="M290 335 Q301 336 310 315" fill="none" stroke="#8999a4" stroke-width="5" stroke-linecap="round"/>`;
- s+=`<circle cx="300" cy="180" r="4" fill="#203348"/>`+text(300,164,'M',20);
- if(k>=1){
- // Pfeile liegen exakt auf den beiden elliptischen Leiterbögen.
- s+=`<path d="M316.29 134 A65 112 0 0 1 316.29 246" fill="none" stroke="#28802f" stroke-width="4" marker-end="url(#green)"/>`;
- s+=k===2?`<path d="M396.29 226 A65 112 0 0 0 396.29 114" fill="none" stroke="#28802f" stroke-width="4" marker-end="url(#green)"/>`:`<path d="M396.29 114 A65 112 0 0 1 396.29 226" fill="none" stroke="#28802f" stroke-width="4" marker-end="url(#green)"/>`;
- s+=arrow(245,155,340,131,'blue');s+=k===2?arrow(352,211,255,235,'blue'):arrow(255,235,352,211,'blue');
+ const positions=k===0?[300]:k===1?[260,340]:[195,265,335,405];
+ s+=`<path d="M110 190H500" fill="none" stroke="#b4c1ca" stroke-width="2" stroke-dasharray="6 6"/>`;
+ for(const x of positions)s+=`<ellipse cx="${x}" cy="190" rx="42" ry="92" fill="none" stroke="#8999a4" stroke-width="5"/>`;
+ if(k>=2){for(let j=0;j<positions.length-1;j++)s+=`<path d="M${positions[j]} 282 H${positions[j+1]}" fill="none" stroke="#8999a4" stroke-width="5" stroke-linecap="round"/>`;}
+ if(k===0)s+=arrow(365,190,235,190,'blue');
+ if(k===1){s+=arrow(320,180,210,180,'blue');s+=arrow(390,200,280,200,'blue')}
+ if(k>=2){s+=`<path d="M${positions[0]} 282v35 M${positions[positions.length-1]} 282v35" stroke="#8999a4" stroke-width="5" fill="none"/>`;
+   if(k===2)s+=arrow(405,190,195,190,'blue');
+   if(k===3){for(const y of [170,183,196,209])s+=`<path d="M415 ${y}H185" fill="none" stroke="#087bb9" stroke-width="2.5" marker-end="url(#blue)"/>`;}
  }
- return s+text(445,112,'gemeinsame Achse',16,'#50647a');
+ return s;
 }
-function cExplanation(){let k=step-9,s=defs;s+=text(250,65,'Aufgabe 3: Zwei Leiterschleifen',22);if(k===0)return s+text(250,145,'Gleiche Schleifen, gleicher Strom.',20)+text(250,190,'Verglichen wird das Feld bei M.',20);
- if(k===1)return s+text(250,135,'Gleichsinniger Stromumlauf',21,'#28802f')+text(250,215,'Felder bei M: gleiche Richtung',20)+text(250,255,'Sie verstärken sich.',22,'#087bb9');
- if(k===2)return s+text(250,135,'Gegensinniger Stromumlauf',21,'#28802f')+text(250,215,'Felder bei M: entgegengesetzt',20)+text(250,255,'Sie heben sich bei M auf.',22,'#087bb9');
- return s+text(250,135,'Verbundene Windungen: Spule',21)+text(250,195,'Gleichsinniger Stromumlauf',20,'#28802f')+text(250,250,'Die Felder verstärken sich',20)+text(250,280,'im Inneren der Spule.',20,'#087bb9');
+function cExplanation(){let k=step-9,s=defs;s+=text(250,55,'Von der Leiterschleife zur Spule',22);
+ if(k===0)return s+text(250,140,'Eine Leiterschleife',21)+text(250,205,'erzeugt ein Magnetfeld.',20,'#087bb9');
+ if(k===1)return s+text(250,135,'Weitere Schleifen hinzufügen',21)+text(250,195,'Gleich ausgerichtete Feldbeiträge',19)+text(250,230,'zeigen im Inneren gleichsinnig.',19,'#087bb9');
+ if(k===2)return s+text(250,135,'Windungen miteinander verbinden',21)+text(250,205,'Ein fortlaufend gewickelter Leiter',19)+text(250,240,'bildet eine Spule.',21,'#28802f');
+ return s+text(250,140,'Die Feldbeiträge verstärken sich.',21,'#087bb9')+text(250,205,'Mehr Windungen bei gleicher',19)+text(250,235,'Stromstärke: stärkeres Feld.',19,'#087bb9');
 }
-function draw(){$('title').textContent=(step>=9?'Aufgabe 3 – '+cTitles[step-9]:step>=6?'Aufgabe 2 – '+titles[step]:'Aufgabe 1 – '+titles[step]);$('taskA').setAttribute('aria-pressed',String(step<6));$('taskB').setAttribute('aria-pressed',String(step>=6&&step<9));$('taskC').setAttribute('aria-pressed',String(step>=9));$('caption').textContent=step===0?'Ausgangslage':step<5?'Linke-Hand-Regel':step===5?'Aufsicht auf P₁ und P₂':step<9?'Aufgabe 2: Feldbeiträge':'Aufgabe 3: Vergleich';$('fig').innerHTML=step>=9?twoLoops():loop();$('explain').innerHTML=step>=9?cExplanation():explain();const labels=step<6?['Ausgangslage','P₁: Hand','P₁: Feld','P₂: Hand','P₂: Feld','Aufsicht']:step<9?['Feld von P₁','Feld von P₂','Überlagerung']:['Aufbau','Gleichsinnig','Gegensinnig','Spule'],current=step<6?step:step<9?step-6:step-9;$('stages').innerHTML=labels.map((v,i)=>`<button type="button" class="stage ${i===current?'on':''}" data-step="${i}" ${i===current?'aria-current="step"':''}><b>${v}</b>${i===current?'Aktueller Schritt':''}</button>`).join('');$('detail').textContent=step>=9?cDetails[step-9]:details[step];$('back').disabled=step===taskStart();$('next').disabled=step===taskEnd()}
+function draw(){$('title').textContent=(step>=9?'Aufgabe 3 – '+cTitles[step-9]:step>=6?'Aufgabe 2 – '+titles[step]:'Aufgabe 1 – '+titles[step]);$('taskA').setAttribute('aria-pressed',String(step<6));$('taskB').setAttribute('aria-pressed',String(step>=6&&step<9));$('taskC').setAttribute('aria-pressed',String(step>=9));$('caption').textContent=step===0?'Ausgangslage':step<5?'Linke-Hand-Regel':step===5?'Aufsicht auf P₁ und P₂':step<9?'Aufgabe 2: Feldbeiträge':'Aufgabe 3: Von der Schleife zur Spule';$('fig').innerHTML=step>=9?twoLoops():loop();$('explain').innerHTML=step>=9?cExplanation():explain();const labels=step<6?['Ausgangslage','P₁: Hand','P₁: Feld','P₂: Hand','P₂: Feld','Aufsicht']:step<9?['Feld von P₁','Feld von P₂','Überlagerung']:['Leiterschleife','Weitere Schleifen','Spule','Magnetfeld'],current=step<6?step:step<9?step-6:step-9;$('stages').innerHTML=labels.map((v,i)=>`<button type="button" class="stage ${i===current?'on':''}" data-step="${i}" ${i===current?'aria-current="step"':''}><b>${v}</b>${i===current?'Aktueller Schritt':''}</button>`).join('');$('detail').textContent=step>=9?cDetails[step-9]:details[step];$('back').disabled=step===taskStart();$('next').disabled=step===taskEnd()}
 function taskStart(){return step<6?0:step<9?6:9}function taskEnd(){return step<6?5:step<9?8:12}function stop(){if(timer){clearInterval(timer);timer=null}$('play').textContent='▶ Abspielen'}$('taskA').onclick=()=>{stop();step=0;draw()};$('taskB').onclick=()=>{stop();step=6;draw()};$('taskC').onclick=()=>{stop();step=9;draw()};$('reset').onclick=()=>{stop();step=taskStart();draw()};$('back').onclick=()=>{stop();step=Math.max(taskStart(),step-1);draw()};$('next').onclick=()=>{stop();step=Math.min(taskEnd(),step+1);draw()};$('play').onclick=()=>{if(timer){stop();return}if(step===taskEnd())step=taskStart();draw();$('play').textContent='❚❚ Pause';timer=setInterval(()=>{if(step>=taskEnd()){stop();return}step++;draw()},3500)};document.addEventListener('keydown',e=>{if(e.target instanceof HTMLButtonElement)return;if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('back').click();else if(e.key.toLowerCase()==='f'){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}});const initialStep=new URLSearchParams(location.search).get('schritt');if(initialStep!==null&&/^\d+$/.test(initialStep)){const n=Number(initialStep);if(n>=0&&n<=12)step=n;}draw();
 $('stages').addEventListener('click',e=>{const b=e.target.closest('button[data-step]');if(!b)return;stop();step=taskStart()+Number(b.dataset.step);draw()});</script></body></html>
