@@ -1,0 +1,250 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Die linke Hand · Lorentzkraft</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f7;color:#172940;font:clamp(15px,1.32vw,22px)/1.35 system-ui,sans-serif}main{width:min(96%,1550px);margin:auto;padding:2vh 0}header,nav,footer,.buttons{display:flex;align-items:center;gap:.5em;flex-wrap:wrap}header,footer{justify-content:space-between}h1{font-size:1.55em;letter-spacing:-.04em;margin:.25em 0}button{background:white;border:1px solid #c6d2dc;border-radius:.55em;color:inherit;font:inherit;padding:.5em .84em;cursor:pointer}button[aria-pressed=true],#next{background:#163856;color:white}button:disabled{opacity:.38;cursor:default}button:hover:not(:disabled){box-shadow:0 0 0 2px #7396b6}article{background:white;border:1px solid #dae1e8;border-radius:1em;margin:1em 0;overflow:hidden}h2{margin:0;font-size:1.1em;padding:.9em 1.3em;border-bottom:1px solid #e4e9ef}.views{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;padding:1vh 1vw}.views>div{position:relative}.views>div+div{border-left:1px solid #e4e9ef}svg{width:100%;height:clamp(265px,46vh,570px);display:block}svg text{font-family:DejaVu Sans,sans-serif;font-weight:700}#stages{display:flex;gap:.8em;padding:0 1em}.stage{flex:1;background:#f4f6f8;border-top:4px solid #cbd4dd;padding:.65em 1em;border-radius:.35em;color:#52647a}.on{border-color:var(--c);color:var(--c);background:var(--bg)}.stage b{display:block;font-size:1.05em}.stage span{font-size:.92em}#detail{margin:1em;padding:.8em 1em;border:2px solid #c83d42;border-radius:.55em;background:#fff2f2;color:#632126;min-height:3em;font-size:1.06em}small{color:#50647a}.turn{transform-origin:260px 220px;animation:turn 1.25s cubic-bezier(.2,.65,.28,1) both}@keyframes turn{from{transform:rotate(var(--start))}to{transform:rotate(0deg)}}.new{animation:show .6s ease both}@keyframes show{from{opacity:0}to{opacity:1}}.flow{stroke-dasharray:2 24;animation:flow 1.4s linear infinite}@keyframes flow{to{stroke-dashoffset:-52}}@media(max-width:760px){.views{grid-template-columns:1fr 1fr}svg{height:35vw}.stage{padding:.4em;font-size:.85em}#stages{gap:.25em;padding:0 .3em}nav button{font-size:.85em}#detail{padding:0 .6em}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+ .home{background:white;border:1px solid #c6d2dc;border-radius:.55em;padding:.45em .75em;color:#163856;text-decoration:none;white-space:nowrap}
+</style>
+<main><header><a class="home" id="home" href="Phy9_Magnetfelder_Hilfen_Musterloesungen.html">← Übersicht</a><h1>Die Linke-Hand-Regel</h1><nav id="tabs" aria-label="Aufgaben"></nav></header>
+<article><h2 id="question"></h2><div class="views"><div><svg id="fig" viewBox="0 0 580 450" role="img"></svg></div><div><svg id="hand" viewBox="0 0 520 440" role="img"></svg></div></div><div id="stages"></div><p id="detail" aria-live="polite"></p></article>
+<footer><div class="buttons"><button id="reset">↺ Neustart</button><button id="back">← Zurück</button><button id="next">Weiter →</button><button id="play">▶ Abspielen</button></div><small>← → Schritte &nbsp; · &nbsp; 1–6 Aufgaben &nbsp; · &nbsp; F Vollbild</small></footer></main>
+<script>
+if(location.protocol!=='file:')document.getElementById('home').href='index.html';
+const $=id=>document.getElementById(id), colors=['#28802f','#087bb9','#c51d32'],bg=['#edf7ec','#ebf6fd','#fff0f2'];
+const names=['a','b','c','d','e','f'];
+const order=[[0,1,2],[0,1,2],[0,1,2],[0,1,2],[0,2,1],[2,1,0]];
+const steps=[['Ursache','1. Daumen · Elektronenbewegung'],['Vermittlung','2. Zeigefinger · Magnetfeld'],['Wirkung','3. Mittelfinger · Lorentzkraft']];
+let i=0,n=0,timer,active=[];
+const txt=(x,y,s,c='#203348',size=24)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${c}" font-size="${size}">${s}</text>`;
+const path=(d,fill='none',stroke='none',w=2)=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+function arrow(x,y,X,Y,k,w=6){let a=Math.atan2(Y-y,X-x),l=w*2.8;return `<g transform="translate(${x} ${y}) rotate(${a*180/Math.PI})"><path d="M0 0H${Math.hypot(X-x,Y-y)-l+2}" stroke="${colors[k]}" stroke-width="${w}" stroke-linecap="round"/><path d="M0 0l-${l} -${l*.54}v${l*1.08}Z" transform="translate(${Math.hypot(X-x,Y-y)} 0)" fill="${colors[k]}"/></g>`}
+function scene(){
+ const open=i===4&&n<3,unknown=i===5&&n<3,vert=false,rev=i===1||i===3||i===5,rotated=i===2||i===3;
+ let upper=['#77aa53','#4e7c3d','#a5cc7a','S'],lower=['#df625e','#ac4745','#f08c82','N'];
+ if(i===4||i===5)[upper,lower]=[lower,upper];
+ if(open)upper=lower=['#c4cdd6','#8998a8','#e0e6ec','?'];
+ let [u,v,t,U]=upper,[l,m,h,L]=lower;
+ // All receding edges and the crossbar share the projection (-48,-27).
+ const wire=d=>path(d,'none','#233546',3.5);
+ let x=vert?365:300,X=vert?553:444,c=(x+X)/2;
+ const dy=vert?0:81,top=vert?45:23,cy=top+dy/2;
+ const angle=Math.atan2(dy,X-x)*180/Math.PI,span=Math.hypot(X-x,dy)/2;
+ let s=wire('M'+x+' 234V'+top+' M'+X+' '+(top+dy)+'V'+(vert?431:315));
+ s+='<g transform="translate('+c+' '+cy+') rotate('+angle+')">'+wire('M'+(-span)+' 0H-10 M10 0H'+span);
+ for(let j of [-1,1]){
+  const plus=(j<0)!==rev, height=unknown?15:plus?24:12;
+  s+=wire('M'+(10*j)+' '+(-height)+'v'+2*height);
+  s+='<g transform="translate('+(32*j)+' -20) rotate('+(-angle)+')">'+txt(0,9,unknown?'?':plus?'+':'−',unknown?'#50647a':plus?'#bc4545':'#167ac6',30)+'</g>';
+ }
+ s+='</g>';
+ // Bei c und d ist nur der Magnet in der Bildebene gedreht.
+ if(rotated)s+='<g transform="rotate(-90 323 282)">';
+ // Back of the lower pole, side wall, then the two front faces.
+ s+=path('M152 352L104 325H462L510 352Z',h)
+   +path('M104 249L152 276V414L104 387Z',m)
+   +path('M104 123L152 150V276L104 249Z',v)
+   +path('M152 150L104 123H462L510 150Z',t)
+   +path('M152 150H510V205H224V276H152Z',u)
+   +path('M152 276H224V352H510V414H152Z',l);
+ s+=txt(483,189,U,'white',33)+txt(483,395,L,'white',33);if(rotated)s+='</g>'; 
+ if(vert)s+=wire('M365 45V431H553');
+ else s+=wire('M444 104V315');
+ if(active.includes(1)){if(rotated)s+=arrow(395,250,245,250,1,4.5);else for(let a of [257,472])s+=arrow(a,(i===4||i===5)?214:316,a,(i===4||i===5)?316:214,1,4.5);}
+ let rod=vert?'M365 205V352':'M300 234L444 315';
+ s+=path(rod,'none','#263b48',19)+path(rod,'none','#c9d4dc',15)+path(rod,'none','#fff',10);
+ if(active.includes(0)){
+ let d=vert?'M365 207V350':rev?rod:'M444 315L300 234';
+ s+='<g class="flow">'+path(d,'none',colors[0],7)+'</g>';
+ s+=vert?arrow(397,216,397,333,0):rev?arrow(330,222,426,276,0):arrow(426,276,330,222,0);
+ }
+ if(active.includes(2)||i>=4)s+=rotated?(i===2?arrow(372,274,372,400,2,7):arrow(372,274,372,145,2,7)):(i===1||i===4?arrow(372,274.5,534,274.5,2,7):arrow(372,274.5,235,274.5,2,7));
+ return s;
+}
+const skin='#ffcfaa',edge='#a85d40',fold='#dc9068';
+// Three palm views, registered at the wrist. The nearer fingertips cover the palm.
+function photoHand(stage,second=i===1||i===3||i===5){
+ const draw=(d,f='url(#peach)',c='#a15c40',w=1.8)=>path(d,f,c,w);
+ const crease=d=>draw(d,'none','#ce805d',1.65);
+ const nail=d=>draw(d,'#ffdbca','#cb8267',1.3);
+ const tween=(a,b,t)=>{
+   const vals=b.match(/[0-9.]+/g);let k=0;
+   return a.replace(/[0-9.]+/g,x=>(+x+(+vals[k++]-x)*t).toFixed(2));
+ };
+ const progress=k=>Math.max(0,Math.min(1,stage-order[i].indexOf(k)));
+ const inverse=i===4||i===5;
+ const u=inverse?progress(1):Math.max(0,Math.min(1,stage-1)),v=inverse?progress(2):Math.max(0,stage-2);
+ const thumb=inverse?progress(0):Math.min(1,stage);
+ let s=`<defs><linearGradient id="peach" x1="0" y1="0" x2=".22" y2="1"><stop stop-color="#ffe1bc"/><stop offset=".62" stop-color="#ffcca3"/><stop offset="1" stop-color="#edab84"/></linearGradient><linearGradient id="pad" x1="0" y1=".45" x2="1" y2=".65"><stop stop-color="#ffe1c2"/><stop offset=".7" stop-color="#ffcea9"/><stop offset="1" stop-color="#e6a17c"/></linearGradient></defs>`;
+ // Back of the left hand. The middle finger moves behind the index.
+ if(second){
+   const fade=(a,g)=>'<g opacity="'+Math.max(0,Math.min(1,a))+'">'+g+'</g>';
+   const middle0='M186 203C202 191 225 189 243 193C254 194 264 198 271 207C277 215 275 229 268 239C257 254 233 254 214 248Q193 235 186 203Z';
+   const middle1='M186 203C210 184 233 176 265 178C280 180 293 179 302 181C315 182 317 195 307 201C291 208 282 204 267 206Q233 220 186 203Z';
+   s+=draw(tween(middle0,middle1,v),'url(#pad)');
+   s+=fade((v-.94)*17,crease('M272 198Q273 203 268 205M292 193Q293 199 289 204')+nail('M295 181Q306 179 310 187Q301 187 295 181Z'));
+   // Same control points for the folded, half-open and raised index.
+   const closed='M208 194C224 189 244 190 259 190C273 190 285 191 294 193C302 195 309 201 310 211C312 222 307 232 301 241C294 251 282 253 267 253C260 252 256 251 251 253C252 262 257 275 266 283';
+   const opening='M208 194C223 182 233 164 248 152C263 139 277 127 294 121C311 114 327 119 330 130C333 142 323 150 311 154C296 162 285 171 277 181C262 198 258 208 257 224C256 248 257 271 266 283';
+   const raised='M208 194C221 176 224 151 230 135C237 117 239 100 242 81C244 62 244 50 255 50C272 49 278 61 278 79C278 102 275 120 271 144C267 167 259 186 262 210C263 238 258 265 266 283';
+   const index=u<.48?tween(closed,opening,u/.48):tween(opening,raised,(u-.48)/.52);
+   const back='M58 371C81 344 111 319 122 288C132 258 132 240 136 221C139 207 146 200 157 200Q170 194 183 197Q194 194 208 194';
+   const thumb='C271 289 275 293 283 296Q296 293 306 290C320 280 345 270 359 276C379 282 383 299 367 310Q351 322 336 331C321 339 292 344 266 351C232 359 209 370 197 383L158 430';
+   s+=draw(back+index.slice(index.indexOf('C'))+thumb);
+   s+=draw('M135 249C129 305 108 325 80 360Q115 333 134 292Q145 265 135 249M181 214C192 251 159 298 146 323Q169 301 184 263Q194 230 181 214','#f2b48c','none',0);
+   s+=crease('M159 200Q147 212 154 229M184 197Q169 211 178 228M208 194Q192 207 199 224M217 203Q225 210 240 213M217 210Q226 217 234 218M250 274Q250 289 265 300M302 296Q298 308 305 320M308 294Q304 303 307 309');
+   s+=draw('M205 365Q234 341 268 337Q316 331 339 315L367 309Q347 326 330 333Q311 340 266 350Q224 361 205 365','#e8a17b','none');
+   s+=nail('M338 296Q350 292 371 301Q365 314 353 315Q336 314 338 296Z');
+   s+=fade(1-10*u,crease('M242 199Q258 209 252 226L244 237M260 222Q280 232 304 212M267 229Q281 234 297 240M245 211Q254 217 251 231'));
+   s+=fade((u-.97)*34,crease('M235 132Q246 126 260 139M234 138Q244 135 258 143M232 146Q243 151 254 147M244 91Q252 87 264 92M244 96Q255 92 262 97')+nail('M248 73Q247 58 252 53Q260 51 266 57Q264 71 248 73Z'));
+   const tilt=22*Math.max(0,1-Math.abs(stage-1));
+   const rad=tilt*Math.PI/180;
+   s='<g transform="rotate('+tilt+' 230 250)">'+s+'</g>';
+   if(stage>=.9){
+     const x=230+152*Math.cos(rad)-61*Math.sin(rad),y=250+152*Math.sin(rad)+61*Math.cos(rad);
+     s+=arrow(x,y,x+72,y+40.5,0,7)+txt(x+96,y+42,'1 · v',colors[0],23);
+   }
+   if(u>.9)s+=arrow(202,139,202,49,1,7)+txt(158,65,'2 · B',colors[1],23);
+   if(v>.9)s+=arrow(328,192,457,192,2,7)+txt(398,168,'3 · F<tspan dy="5" font-size="70%">L</tspan>',colors[2],23);
+   return s;
+ }
+ // The index uncurls toward the viewer before it straightens.
+ const bent='M245 225C245 208 248 191 251 178C254 166 263 160 273 160C289 160 298 173 298 189C297 202 291 213 290 227C289 238 282 255 276 261C264 269 247 263 245 250C243 241 244 234 245 225';
+ const half='M247 224C250 201 250 178 249 160C248 144 250 130 261 121C276 109 297 117 300 136C303 151 299 164 297 176C295 191 296 207 296 218C285 225 274 230 262 231C257 230 252 227 247 224';
+ const up='M247 224C264 207 261 174 263 145C264 129 265 114 268 101C271 83 271 62 285 53C300 43 311 55 309 72C308 90 303 105 302 118C300 142 306 137 301 160C299 173 302 195 296 218';
+ const indexPath=u<.45?tween(bent,half,u/.45):tween(half,up,(u-.45)/.55);
+ s+=draw(indexPath,'url(#pad)')+'<g opacity="'+Math.max(0,(u-.79)/.21)+'">'+crease('M269 105Q281 111 299 110M266 142Q282 149 299 146M268 147Q280 153 294 151M265 186Q280 191 295 188')+'</g>';
+ // The thumb and the thenar eminence are a continuous silhouette.
+ s+=draw('M231 423C237 397 239 373 231 357C217 332 190 303 177 273C168 254 158 244 145 239C132 229 117 232 118 215C119 203 138 193 153 192C178 190 194 202 211 219C221 229 240 228 251 217Q258 207 262 188Q278 190 296 187C319 178 354 201 382 229C414 261 405 294 391 310C381 331 365 352 361 380L356 423','url(#peach)');
+ s+=draw('M178 274Q201 311 226 324C252 336 282 317 292 281Q289 340 235 352Q203 321 178 274Z','#e8a17b','none');
+ s+=crease('M148 234Q159 216 176 211M154 238Q162 226 171 222M195 232Q201 224 208 223M222 239C263 244 292 255 285 295C279 325 259 343 234 347M234 359Q262 368 298 361M239 374Q275 377 315 387Q339 394 357 389M355 343Q362 333 376 328');
+ s+=draw('M269 227Q304 212 389 258Q399 293 367 301Q301 320 269 275Z','#de9873','none');
+ // Little and ring fingers stay folded.
+ s+=draw('M355 239Q363 217 380 225C400 234 407 250 399 267Q391 283 365 294C351 299 329 283 333 269Z');
+ s+=crease('M368 236Q378 249 393 252M363 242Q373 253 386 256M345 269Q352 281 364 284');
+ s+=draw('M302 253L323 207C330 191 343 190 358 199Q380 212 367 232L341 276C332 292 313 287 304 277Q296 268 302 253Z');
+ s+=crease('M327 207Q343 221 363 222M325 214Q342 226 355 226M307 256Q321 268 338 268M310 263Q321 272 332 272');
+ // Folded index is in front of the thumb pad and behind the middle finger.
+ if(u<.5)s+='<g transform="translate(0 '+(-75*u)+')" opacity="'+Math.max(0,1-2*u)+'">'+draw('M249 181Q245 199 240 225Q233 255 250 266Q267 278 279 257L297 191','url(#pad)')+crease('M245 215Q258 221 275 220M245 220Q258 226 273 225')+nail('M246 246Q254 237 267 245L263 262Q253 268 245 257Z')+'</g>';
+ const m0='M332 204C328 188 313 173 297 173C277 173 273 190 267 211L251 267C245 286 255 297 270 299C285 302 294 295 299 278L318 235Q326 217 332 204';
+ const m1='M323 204C318 190 303 177 287 178C271 180 256 196 240 211L210 238C198 250 205 266 219 274C235 284 249 280 261 268L300 232Q316 219 323 204';
+ s+=draw(tween(m0,m1,v));
+ s+=nail(tween('M255 281Q259 263 267 263Q283 264 282 274L277 291Q264 296 255 285Z','M209 248Q222 233 231 233Q246 235 244 246L234 261Q221 258 209 252Z',v));
+ s+=crease(tween('M274 191Q293 201 316 201M274 198Q293 207 312 207M262 234Q277 235 295 247M262 241Q279 243 291 252','M276 189Q297 192 308 211M272 193Q292 197 303 215M242 214Q264 221 272 234M238 219Q257 224 266 238',v));
+ if(thumb>=.9)s+=arrow(129,183,49,138,0,7)+txt(63,119,'1 · v',colors[0],23);
+ if(u>.9)s+=arrow(235,141,235,48,1,7)+txt(189,63,'2 · B',colors[1],23);
+ if(v>.9)s+=arrow(192,273,62,273,2,7)+txt(105,308,'3 · F<tspan dy="5" font-size="70%">L</tspan>',colors[2],23);
+ return '<g transform="rotate('+(inverse?0:(1-Math.min(1,stage))*-27)+' 290 260)">'+s+'</g>';
+}
+// Fall 3: Handrücken nach den Foto-Vorlagen; Finger werden nacheinander geöffnet.
+function fall3Hand(stage){
+ const draw=(d,f='url(#f3skin)',c='#a15c40',w=1.8)=>path(d,f,c,w);
+ const crease=d=>draw(d,'none','#ca805f',1.8);
+ const blend=(a,b,t)=>{const vals=b.match(/-?[0-9.]+/g);let k=0;return a.replace(/-?[0-9.]+/g,x=>(+x+(+vals[k++]-x)*t).toFixed(2))};
+ const u=Math.max(0,Math.min(1,stage-1)),v=Math.max(0,Math.min(1,stage-2));
+ let s=`<defs><linearGradient id="f3skin" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#ffe0bd"/><stop offset=".65" stop-color="#ffcaa3"/><stop offset="1" stop-color="#e8a580"/></linearGradient></defs>`;
+ // Daumen liegt hinter dem Handrücken und zeigt schräg nach links hinten.
+ s+=draw('M225 168C204 159 181 148 159 141C146 137 130 139 126 148C121 159 132 169 145 176C164 185 183 197 207 207Z');
+ s+=crease('M150 146Q155 157 151 169M156 147Q160 156 158 171');
+ // Mittelfinger: zunächst durch den Handrücken verdeckt, dann nach rechts ausgestreckt.
+ const m0='M257 225C267 216 280 215 290 219C300 222 305 230 303 239C301 248 293 254 282 255C271 255 262 251 257 245Z';
+ const m1='M257 225C283 221 324 222 366 226C383 221 403 218 416 222C428 226 429 238 420 245C410 253 391 254 374 257C331 263 288 261 257 245Z';
+ // Zeigefinger klappt aus der Faust nach unten; gleiche Pfadstruktur für Interpolation.
+ const closed='M203 235C204 250 208 263 216 272C224 281 237 282 247 277C257 272 260 263 259 252C258 244 255 236 252 228Z';
+ const half='M203 235C201 257 201 276 205 292C209 309 218 320 230 319C243 318 249 308 249 293C249 274 251 252 252 228Z';
+ const down='M203 235C201 270 198 308 198 339C198 364 203 389 216 391C229 393 238 384 239 367C241 335 242 285 252 228Z';
+ const index=u<.5?blend(closed,half,u*2):blend(half,down,(u-.5)*2);
+ s+=draw(index);
+ if(u>.75)s+='<g opacity="'+((u-.75)/.25)+'">'+crease('M201 316Q217 322 239 317M200 323Q216 328 239 323M201 349Q217 354 239 350')+'</g>';
+ // Handrücken, Handgelenk oben; Ring- und Kleinfinger bleiben eingerollt.
+ s+=draw('M232 18C224 38 214 55 203 72C190 92 178 114 177 137C175 155 182 175 191 191C197 202 199 218 203 235C209 253 225 263 242 261C254 260 261 253 266 243C271 257 282 264 294 262C306 260 311 252 312 241C319 250 331 252 341 247C352 241 354 228 349 215C342 197 338 185 341 167C346 139 357 108 369 78L390 18Z');
+ s+=draw('M190 151Q207 169 220 188Q229 203 227 221Q215 211 205 198Q193 180 190 151Z','#efb18b','none',0);
+ s+=crease('M196 184Q209 193 216 205M199 192Q208 199 212 207M227 214Q240 220 255 217M228 220Q241 225 254 222M268 204Q281 210 297 207M267 210Q281 216 298 212M307 193Q320 200 337 195M307 200Q321 207 339 201M239 241Q247 244 256 238M276 241Q286 247 297 240M317 228Q326 234 337 228');
+ s+=draw(blend(m0,m1,v));
+ if(v>.8)s+='<g opacity="'+((v-.8)/.2)+'">'+crease('M377 225Q382 236 379 249M385 223Q389 234 386 247')+draw('M403 223Q414 219 422 226Q423 232 418 235Q409 235 401 231Z','#ffdeca','#cb8267',1.2)+'</g>';
+ // Rückwärtiger Daumenansatz bleibt sichtbar und eindeutig vom Zeigefinger getrennt.
+ s+=crease('M181 145Q191 151 199 166M186 141Q199 148 205 158');
+ if(stage>=.9)s+=arrow(135,121,59,80,0,7)+txt(79,61,'1 · v',colors[0],23);
+ if(u>.9)s+=arrow(167,275,167,381,1,7)+txt(121,405,'2 · B',colors[1],23);
+ if(v>.9)s+=arrow(350,289,473,289,2,7)+txt(414,320,'3 · F<tspan dy="5" font-size="70%">L</tspan>',colors[2],23);
+ const tilt=stage<1?(-18*(1-stage)):0;
+ return '<g transform="rotate('+tilt+' 260 210)">'+s+'</g>';
+}
+function handPose(stage){const angle=i===2||i===3?-90:i===4||i===5?180:0;return `<g transform="rotate(${angle} 260 220)">${photoHand(stage)}</g>`}
+let handFrame=0,lastStage=0;
+function paintPhotoHand(){
+ const svg=$('hand'),target=n,from=lastStage;
+ lastStage=target;
+ if(typeof requestAnimationFrame==='undefined'||from===target||window.matchMedia('(prefers-reduced-motion: reduce)').matches){svg.innerHTML=handPose(target);return}
+ const start=performance.now();
+ function frame(now){
+   let p=Math.min(1,Math.max(0,(now-start)/800));
+   svg.innerHTML=handPose(from+(target-from)*p*p*(3-2*p));
+   if(p<1)handFrame=requestAnimationFrame(frame);
+ }
+ frame(start);
+}
+
+function hand(){
+ if(i===3)return txt(260,70,n<2?'Vergleiche die Richtungen.':'Antiparallele Richtungen','#203348',25)+(n>0?arrow(168,126,168,294,0,9)+txt(168,337,'Elektronen',colors[0]):'')+(n>1?arrow(352,294,352,126,1,9)+txt(352,337,'Magnetfeld',colors[1]):'')+(n===3?txt(260,403,'F<tspan dy="5" font-size="70%">L</tspan> = 0',colors[2],34):'');
+ const front=i===1,down=i===2;
+ const outline=d=>path(d,skin,edge,2.6),crease=d=>path(d,'none',fold,2.2);
+ const nail=d=>path(d,'#ffe2ca','#ce8968',1.65);
+ // Side view. The thumb branches off the wrist on the far side of the index.
+ const side=path('M347 369C338 341 326 331 302 322C278 315 254 307 234 293L191 261Q178 249 190 234L147 233C123 232 93 235 80 227C67 218 73 202 90 199L178 194Q201 193 201 174L205 83Q206 58 222 57Q240 56 241 80L243 162C243 180 254 195 272 199C294 205 309 203 312 191C314 178 300 161 289 149L269 126C260 115 254 102 261 93C268 84 280 88 291 95L327 116Q347 129 357 157C371 192 366 232 378 262Q386 282 424 329Z','#ffcca1')
+ +path('M203 252Q214 273 255 293Q291 314 316 316Q340 322 353 365L347 369Q336 337 302 322Q253 309 234 293Z','#f7bb8d')
+ +path('M270 95Q281 92 294 105L301 111Q298 121 288 123L271 108Q265 100 270 95','#ffe2c4')
+ +path('M305 119Q301 128 292 132M316 192Q316 214 293 220Q278 224 263 219M331 196Q351 212 351 245M335 306Q353 305 368 290M210 104Q221 108 236 104M209 144Q220 147 236 144M119 205Q123 216 119 226M159 202Q164 215 160 226','none','#ec9d67',3)
+ +path('M190 235C197 225 210 224 224 228L261 240C277 246 274 265 261 269Q250 272 234 265L204 256C192 252 186 246 190 235Z','#ffc89b','#ed9f6b',2.7)
+ +path('M207 263C212 253 225 257 237 261L264 272C280 280 270 298 256 296Q235 291 216 282Q202 276 207 263Z','#ffc89b','#ed9f6b',2.7)
+ +path('M215 231Q207 239 207 250M229 263Q221 269 222 279','none','#ed9f6b',2.5);
+ const palm=outline('M304 379C304 353 303 333 284 320C256 302 237 287 219 259Q208 242 186 241L130 239C108 239 86 241 76 232C66 223 70 210 83 205Q93 201 121 202L180 199L229 195Q248 191 248 172L249 125L252 80C253 62 260 52 271 53C282 54 288 64 288 81L290 128Q294 146 294 164Q299 179 317 189C340 201 351 221 358 240C369 277 361 301 372 325L391 357')
+ +path('M303 377Q310 345 288 322Q260 303 248 289Q288 313 305 318Q327 324 333 370Z','#f6b98e')
+ +crease('M255 101Q268 105 283 101M258 106L272 108M255 141Q267 146 286 141M256 147Q264 150 275 149M114 207Q118 217 115 232M154 205Q159 215 156 232M160 208Q163 216 161 221M309 336Q332 339 351 327');
+ const curl=outline('M304 196C294 186 279 185 264 192L222 211Q207 218 204 230Q201 242 215 249L256 266C271 271 282 261 278 250Q276 244 265 239Q241 230 249 227L275 223')
+ +outline('M318 225Q308 217 293 224L255 244Q239 254 244 268Q247 278 263 282L291 290Q310 292 310 277Q309 270 298 266Q276 260 283 257L300 253')
+ +crease('M227 215Q234 220 235 231M260 246L254 258M264 243Q271 247 271 255M294 270Q289 277 290 284M325 247Q335 268 322 289');
+ const thumbNear=outline('M227 300C254 319 281 320 308 309C324 303 340 308 355 316L386 332C405 340 420 333 422 320C424 306 414 296 401 289L368 270Q347 255 328 252C308 249 301 239 295 224')
+ +path('M235 303Q266 319 304 302Q322 294 353 309L390 328Q405 334 416 325Q409 342 387 332L354 315Q330 302 307 310Q260 329 235 303','#f5b489')
+ +nail('M380 285Q394 290 407 302Q416 313 408 321Q402 327 390 321L368 309Q368 296 380 285Z')
+ +crease('M358 270Q343 278 341 296M351 272Q343 278 340 285M293 233Q285 253 267 269M248 273Q261 267 270 252');
+ const thumbDown=outline('M255 216Q225 207 204 177L163 151C145 142 126 134 122 119C117 103 131 92 147 97L191 115Q208 118 226 132L268 149')
+ +nail('M133 103Q142 98 169 112Q168 126 158 132L139 123Q129 115 133 103Z')
+ +crease('M190 117Q184 133 177 137M195 119L189 131M206 177Q211 157 224 152');
+ const inverted=palm.slice(0,palm.indexOf('<path',5))
+ .replace('M304 379C304 353 303 333 284 320C256 302 237 287 219 259','M137 355C178 327 197 298 205 270Q208 260 219 259')
+ .replace('C369 277 361 301 372 325L391 357','C370 287 325 312 295 322Q253 336 209 404')
+ +crease('M255 101Q268 105 283 101M255 141Q267 146 286 141M114 207Q118 217 115 232M154 205Q159 215 156 232M186 322Q199 346 227 354');
+ const pose=down?'rotate(180 260 220)':front?'translate(520 0) scale(-1 1)':'';
+ let s=(!down&&!front)?side:(front?'':down?'<g transform="translate(-35 0)">'+thumbDown+'</g>':'')+'<g transform="'+pose+'">'+(down?inverted:palm)+curl+'</g>'+(front?thumbNear:'');
+ if(active.includes(0))s+=front?arrow(417,351,481,387,0,7)+txt(448,418,'1 · v',colors[0],23):arrow(down?86:322,down?89:85,down?22:258,down?53:49,0,7)+txt(down?62:283,32,'1 · v',colors[0],23);
+ if(active.includes(1))s+=down?arrow(291,327,291,402,1,7)+txt(336,402,'2 · B',colors[1],23):arrow(front?301:177,115,front?301:177,36,1,7)+txt(front?346:134,44,'2 · B',colors[1],23);
+ if(active.includes(2))s+=front||down?arrow(404,down?263:175,483,down?263:175,2,7)+txt(447,down?298:151,'3 · F<tspan dy="5" font-size="70%">L</tspan>',colors[2],23):arrow(137,268,54,268,2,7)+txt(92,302,'3 · F<tspan dy="5" font-size="70%">L</tspan>',colors[2],23);
+ return s;
+}
+const explanations=[
+ ['Die Elektronen bewegen sich vom Minuspol (−) zum Pluspol (+).','Das Magnetfeld verläuft im Luftspalt vom Nordpol (N) zum Südpol (S).','Der Leiter bewegt sich nach links in den Hufeisenmagneten hinein.'],
+ ['Die Elektronen bewegen sich vom Minuspol (−) zum Pluspol (+), im Stab also von hinten nach vorne.','Das Magnetfeld verläuft im Luftspalt vom Nordpol (N) unten zum Südpol (S) oben.','Der Leiter bewegt sich nach rechts aus dem Hufeisenmagneten heraus.'],
+ ['Die Elektronen bewegen sich von vorne nach hinten.','Das Magnetfeld zeigt vom rechten Nordpol zum linken Südpol.','Der Mittelfinger zeigt nach unten: Die Kraft wirkt nach unten.'],
+ ['Die Elektronen bewegen sich von hinten nach vorne.','Das Magnetfeld zeigt vom rechten Nordpol zum linken Südpol.','Der Mittelfinger zeigt nach oben: Die Kraft wirkt nach oben.'],
+ ['Vom rechten Minuspol bewegen sich die Elektronen im Stab nach hinten.','Die Kraft zeigt nach rechts. Richte den Mittelfinger entsprechend aus.','Der Zeigefinger zeigt nach unten: Der Nordpol liegt oben und der Südpol unten.'],
+ ['Der Leiter wird nach links ausgelenkt. Richte den Mittelfinger nach links. Die Richtung des Daumens ist noch unbekannt.','Der Zeigefinger zeigt vom oberen Nordpol zum unteren Südpol.','Der Daumen zeigt von hinten nach vorne. Links liegt Minus und rechts Plus.']
+];
+function render(rotate=false){
+ active=order[i].slice(0,n);
+ $('question').textContent=names[i]+'  ·  '+(i<4?'Welche Kraft wirkt auf den Leiter?':i===4?'Der Leiter bewegt sich nach rechts. Wo liegen Nord- und Südpol?':'Der Leiter bewegt sich nach links. Wo liegen Plus und Minus?');
+ $('fig').innerHTML=scene();
+ if(handFrame)cancelAnimationFrame(handFrame);
+ if(i<6)paintPhotoHand();else $('hand').innerHTML='<g class="'+(rotate&&n===1&&i!==3?'turn':'')+'" transform="'+(n===0&&i!==3?'rotate('+(i===2?-118:i===1?72:-65)+' 260 220)':'')+'" style="--start:'+(i===2?-118:i===1?72:-65)+'deg">'+hand()+'</g>';
+ $('stages').innerHTML=order[i].map((k,j)=>'<div class="stage '+(j<n?'on':'')+'" style="--c:'+colors[k]+';--bg:'+bg[k]+'"><b>'+steps[k][0]+'</b><span>'+(steps[k][1])+'</span></div>').join('');
+ $('detail').textContent=n?explanations[i][n-1]:i===5?'Die Richtung des Daumens ist noch unbekannt. Sie folgt aus der Orientierung von Zeige- und Mittelfinger.': 'Das linke Stabende liegt hinten, das rechte vorne. Halte deine linke Hand bereit.';
+ for(let id of ['fig','hand'])$(id).setAttribute('aria-label',(id==='fig'?'Leiter im Magnetfeld. ':'Linke Hand. ')+$('detail').textContent);
+ $('back').disabled=!n;$('next').disabled=n===3;
+ [...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ Abspielen'}
+function move(d){n=Math.max(0,Math.min(3,n+d));render(n===1&&d>0);if(n===3)stop()}
+function select(j){stop();lastStage=0;i=j;n=0;render(true)}
+names.forEach((name,j)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>select(j);$('tabs').appendChild(b)});
+$('next').onclick=()=>{stop();move(1)};$('back').onclick=()=>{stop();move(-1)};$('reset').onclick=()=>select(i);
+$('play').onclick=()=>{if(timer)return stop();if(n===3){n=0;lastStage=0;}$('play').textContent='Ⅱ Pause';timer=setInterval(()=>move(1),4500);move(1)};
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'||e.key===' '){e.preventDefault();stop();move(e.key==='ArrowLeft'?-1:1)}else if(/^[1-6]$/.test(e.key))select(+e.key-1);else if(e.key.toLowerCase()==='f')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()});
+const requested=Number(new URLSearchParams(location.search).get('fall'));select(requested>=1&&requested<=6?requested-1:0);
+</script></html>
