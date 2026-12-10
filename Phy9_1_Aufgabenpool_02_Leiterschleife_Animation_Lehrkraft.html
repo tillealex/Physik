@@ -84,8 +84,8 @@ function twoLoops(){let k=step-9,s=defs;
   for(let j=0;j<4;j++){let dx=80*j,dy=17*j;d+=` C${239+dx} ${259+dy} ${213+dx} ${189+dy} ${225+dx} ${145+dy} C${235+dx} ${106+dy} ${250+dx} ${64+dy} ${274+dx} ${61+dy} C${315+dx} ${54+dy} ${375+dx} ${123+dy} ${380+dx} ${210+dy} C${383+dx} ${250+dy} ${372+dx} ${284+dy} ${349+dx} ${304+dy}`}
   d+=' L589 413';
   s+=`<g transform="translate(10 25) scale(.65)"><path d="${d}" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-  if(k===2)s+=`<path d="M430 181 Q310 201 165 225" fill="none" stroke="#087bb9" stroke-width="4" marker-end="url(#blue)"/>`;
-  if(k===3){for(const dy of [-12,-4,4,12])s+=`<path d="M430 ${181+dy} Q310 ${201+dy} 165 ${225+dy}" fill="none" stroke="#087bb9" stroke-width="2.5" marker-end="url(#blue)"/>`;}
+  if(k===2)s+=`<path d="M415 200 Q300 176 175 150" fill="none" stroke="#087bb9" stroke-width="4" marker-end="url(#blue)"/>`;
+  if(k===3){for(const dy of [-12,-4,4,12])s+=`<path d="M415 ${200+dy} Q300 ${176+dy} 175 ${150+dy}" fill="none" stroke="#087bb9" stroke-width="2.5" marker-end="url(#blue)"/>`;}
  }
  return s;
 }
