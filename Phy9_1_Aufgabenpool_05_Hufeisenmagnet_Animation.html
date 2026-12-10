@@ -2,21 +2,39 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f4f7;color:#172940;font:clamp(15px,1.32vw,22px)/1.35 system-ui,sans-serif}main{width:min(96%,1550px);margin:auto;padding:2vh 0}header,nav,footer,.buttons{display:flex;align-items:center;gap:.5em;flex-wrap:wrap}header,footer{justify-content:space-between}h1{font-size:1.55em;letter-spacing:-.04em;margin:.25em 0}button{background:white;border:1px solid #c6d2dc;border-radius:.55em;color:inherit;font:inherit;padding:.5em .84em;cursor:pointer}button[aria-pressed=true],#next{background:#163856;color:white}button:disabled{opacity:.38;cursor:default}button:hover:not(:disabled){box-shadow:0 0 0 2px #7396b6}article{background:white;border:1px solid #dae1e8;border-radius:1em;margin:1em 0;overflow:hidden}h2{margin:0;font-size:1.1em;padding:.9em 1.3em;border-bottom:1px solid #e4e9ef}.views{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;padding:1vh 1vw}.views>div{position:relative}.views>div+div{border-left:1px solid #e4e9ef}svg{width:100%;height:clamp(265px,46vh,570px);display:block}svg text{font-family:DejaVu Sans,sans-serif;font-weight:700}#stages{display:flex;gap:.8em;padding:0 1em}.stage{flex:1;background:#f4f6f8;border-top:4px solid #cbd4dd;padding:.65em 1em;border-radius:.35em;color:#52647a}.on{border-color:var(--c);color:var(--c);background:var(--bg)}.stage b{display:block;font-size:1.05em}.stage span{font-size:.92em}#detail{margin:1em;padding:.8em 1em;border:2px solid #c83d42;border-radius:.55em;background:#fff2f2;color:#632126;min-height:3em;font-size:1.06em}small{color:#50647a}.turn{transform-origin:260px 220px;animation:turn 1.25s cubic-bezier(.2,.65,.28,1) both}@keyframes turn{from{transform:rotate(var(--start))}to{transform:rotate(0deg)}}.new{animation:show .6s ease both}@keyframes show{from{opacity:0}to{opacity:1}}.flow{stroke-dasharray:2 24;animation:flow 1.4s linear infinite}@keyframes flow{to{stroke-dashoffset:-52}}@media(max-width:760px){.views{grid-template-columns:1fr 1fr}svg{height:35vw}.stage{padding:.4em;font-size:.85em}#stages{gap:.25em;padding:0 .3em}nav button{font-size:.85em}#detail{padding:0 .6em}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
  .home{background:white;border:1px solid #c6d2dc;border-radius:.55em;padding:.45em .75em;color:#163856;text-decoration:none;white-space:nowrap}
-</style>
+.stage{cursor:pointer;text-align:left;font-family:inherit;border-left:0;border-right:0;border-bottom:0}.stage:focus-visible{outline:3px solid #163856;outline-offset:2px}.stage:hover{filter:brightness(.96)}</style>
 <main><header><a class="home" id="home" href="Phy9_Magnetfelder_Hilfen_Musterloesungen.html">← Übersicht</a><h1>Die Linke-Hand-Regel</h1><nav id="tabs" aria-label="Aufgaben"></nav></header>
 <article><h2 id="question"></h2><div class="views"><div><svg id="fig" viewBox="0 0 580 450" role="img"></svg></div><div><svg id="hand" viewBox="0 0 520 440" role="img"></svg></div></div><div id="stages"></div><p id="detail" aria-live="polite"></p></article>
 <footer><div class="buttons"><button id="reset">↺ Neustart</button><button id="back">← Zurück</button><button id="next">Weiter →</button><button id="play">▶ Abspielen</button></div><small>← → Schritte &nbsp; · &nbsp; 1–6 Aufgaben &nbsp; · &nbsp; F Vollbild</small></footer></main>
 <script>
 if(location.protocol!=='file:')document.getElementById('home').href='index.html';
 const $=id=>document.getElementById(id), colors=['#28802f','#087bb9','#c51d32'],bg=['#edf7ec','#ebf6fd','#fff0f2'];
-const names=['a','b','c','d','e','f'];
+const names=['1a','1b','1c','1d','1e','1f'];
 const order=[[0,1,2],[0,1,2],[0,1,2],[0,1,2],[0,2,1],[2,1,0]];
 const steps=[['Ursache','1. Daumen · Elektronenbewegung'],['Vermittlung','2. Zeigefinger · Magnetfeld'],['Wirkung','3. Mittelfinger · Lorentzkraft']];
 let i=0,n=0,timer,active=[];
 const txt=(x,y,s,c='#203348',size=24)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${c}" font-size="${size}">${s}</text>`;
 const path=(d,fill='none',stroke='none',w=2)=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
 function arrow(x,y,X,Y,k,w=6){let a=Math.atan2(Y-y,X-x),l=w*2.8;return `<g transform="translate(${x} ${y}) rotate(${a*180/Math.PI})"><path d="M0 0H${Math.hypot(X-x,Y-y)-l+2}" stroke="${colors[k]}" stroke-width="${w}" stroke-linecap="round"/><path d="M0 0l-${l} -${l*.54}v${l*1.08}Z" transform="translate(${Math.hypot(X-x,Y-y)} 0)" fill="${colors[k]}"/></g>`}
+function sceneVertical(){
+ const rev=i===3,wire=d=>path(d,'none','#233546',3.5);
+ const red='#df625e',redSide='#ac4745',green='#77aa53',greenSide='#4e7c3d';
+ let s=wire('M270 220V15L303 33 M320 42L350 58V265');
+ const poly=(d,c)=>path(d,c);
+ for(const d of ['M463 103V461L415 434V76Z','M463 461H408L360 434H415Z','M408 461V175L360 148V434Z','M408 175H337L289 148H360Z','M337 175V103L289 76V148Z','M337 103H463L415 76H289Z'])s+=poly(d,redSide);
+ for(const d of ['M337 103V175L289 148V76Z','M337 175H261L213 148H289Z','M261 175V461L213 434V148Z','M261 461H199L151 434H213Z','M199 461V103L151 76V434Z','M199 103H337L289 76H151Z'])s+=poly(d,greenSide);
+ s+=poly('M463 103V461H408V175H337V103Z',red)+poly('M337 103V175H261V461H199V103Z',green);
+ s+=txt(430,440,'N','white',33)+txt(228,440,'S','white',33)+wire('M350 58V265');
+ if(!rev){s+=wire('M307 23L295 44 M322 35L315 48')+txt(290,12,'+','#bc4545',27)+txt(338,47,'−','#167ac6',27)}
+ else{s+=wire('M304 28L298 40 M324 31L312 52')+txt(290,12,'−','#167ac6',27)+txt(338,47,'+','#bc4545',27)}
+ if(active.includes(1))s+=arrow(395,250,245,250,1,4.5);
+ const rod='M270 220L350 265';s+=path(rod,'none','#263b48',19)+path(rod,'none','#c9d4dc',15)+path(rod,'none','#fff',10);
+ if(active.includes(0)){s+='<g class="flow">'+path(rev?rod:'M350 265L270 220','none',colors[0],7)+'</g>';s+=rev?arrow(275,203,338,238,0):arrow(338,238,275,203,0)}
+ if(active.includes(2))s+=i===2?arrow(310,243,310,385,2,7):arrow(310,243,310,110,2,7);
+ return s;
+}
 function scene(){
+ if(i===2||i===3)return sceneVertical();
  const open=i===4&&n<3,unknown=i===5&&n<3,vert=false,rev=i===1||i===3||i===5,rotated=i===2||i===3;
  let upper=['#77aa53','#4e7c3d','#a5cc7a','S'],lower=['#df625e','#ac4745','#f08c82','N'];
  if(i===4||i===5)[upper,lower]=[lower,upper];
@@ -230,12 +248,18 @@ const explanations=[
 function render(rotate=false){
  active=order[i].slice(0,n);
  $('question').textContent=names[i]+'  ·  '+(i<4?'Welche Kraft wirkt auf den Leiter?':i===4?'Der Leiter bewegt sich nach rechts. Wo liegen Nord- und Südpol?':'Der Leiter bewegt sich nach links. Wo liegen Plus und Minus?');
- $('fig').innerHTML=scene();
+ $('fig').setAttribute('viewBox',i===2||i===3?'100 -25 400 510':'0 0 580 450');$('fig').innerHTML=scene();
  if(handFrame)cancelAnimationFrame(handFrame);
- if(i<6)paintPhotoHand();else $('hand').innerHTML='<g class="'+(rotate&&n===1&&i!==3?'turn':'')+'" transform="'+(n===0&&i!==3?'rotate('+(i===2?-118:i===1?72:-65)+' 260 220)':'')+'" style="--start:'+(i===2?-118:i===1?72:-65)+'deg">'+hand()+'</g>';
- $('stages').innerHTML=order[i].map((k,j)=>'<div class="stage '+(j<n?'on':'')+'" style="--c:'+colors[k]+';--bg:'+bg[k]+'"><b>'+steps[k][0]+'</b><span>'+(steps[k][1])+'</span></div>').join('');
- $('detail').textContent=n?explanations[i][n-1]:i===5?'Die Richtung des Daumens ist noch unbekannt. Sie folgt aus der Orientierung von Zeige- und Mittelfinger.': 'Das linke Stabende liegt hinten, das rechte vorne. Halte deine linke Hand bereit.';
- for(let id of ['fig','hand'])$(id).setAttribute('aria-label',(id==='fig'?'Leiter im Magnetfeld. ':'Linke Hand. ')+$('detail').textContent);
+ if(i<2)paintPhotoHand();else {
+   const names=['Elektronenbewegung','Magnetfeld','Lorentzkraft'];
+   let summary=txt(260,80,'Richtungen im linken Bild','#203348',23);
+   for(let j=0;j<3;j++)if(active.includes(j))summary+=txt(260,150+j*65,names[j],colors[j],22);
+   $('hand').innerHTML=summary;
+ }
+
+ $('stages').innerHTML=order[i].map((k,j)=>'<button type="button" class="stage '+(j<n?'on':'')+'" data-step="'+(j+1)+'" '+(j+1===n?'aria-current="step"':'')+' style="--c:'+colors[k]+';--bg:'+bg[k]+'"><b>'+steps[k][0]+'</b><span>'+(steps[k][1])+'</span></button>').join('');
+ $('detail').textContent=n?explanations[i][n-1]:i===5?'Die Richtung des Daumens ist noch unbekannt. Sie folgt aus der Orientierung von Zeige- und Mittelfinger.': i<2?'Das linke Stabende liegt hinten, das rechte vorne. Halte deine linke Hand bereit.':'Das linke Stabende liegt hinten, das rechte vorne. Bestimme die Richtungen schrittweise.';
+ for(let id of ['fig','hand'])$(id).setAttribute('aria-label',(id==='fig'?'Leiter im Magnetfeld. ':(i<2?'Linke Hand. ':'Richtungspfeile. '))+$('detail').textContent);
  $('back').disabled=!n;$('next').disabled=n===3;
  [...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
 }
@@ -247,4 +271,4 @@ $('next').onclick=()=>{stop();move(1)};$('back').onclick=()=>{stop();move(-1)};$
 $('play').onclick=()=>{if(timer)return stop();if(n===3){n=0;lastStage=0;}$('play').textContent='Ⅱ Pause';timer=setInterval(()=>move(1),4500);move(1)};
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'||e.key===' '){e.preventDefault();stop();move(e.key==='ArrowLeft'?-1:1)}else if(/^[1-6]$/.test(e.key))select(+e.key-1);else if(e.key.toLowerCase()==='f')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()});
 const requested=Number(new URLSearchParams(location.search).get('fall'));select(requested>=1&&requested<=6?requested-1:0);
-</script></html>
+$('stages').addEventListener('click',e=>{const b=e.target.closest('button[data-step]');if(!b)return;stop();n=Number(b.dataset.step);render()});</script></html>

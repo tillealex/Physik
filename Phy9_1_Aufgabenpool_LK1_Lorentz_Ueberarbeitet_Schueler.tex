@@ -1,0 +1,339 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage[ngerman]{babel}\usepackage{lmodern,microtype,graphicx,array,tabularx,amsmath,amssymb,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[a4paper,left=16mm,right=16mm,top=13mm,bottom=15mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{3pt}\pagestyle{fancy}\fancyhf{}\lfoot{\footnotesize Physik 9 | Elektromagnetismus}\cfoot{\footnotesize\thepage\ / 6}\rfoot{\footnotesize\underline{\href{https://tillealex.github.io/Physik/}{Hilfestellung und Musterlösung}}\quad © Tille}\renewcommand{\headrulewidth}{0pt}
+\newcommand{\kopf}[1]{%
+\begin{tabular}{|>{\centering\arraybackslash}m{0.18\textwidth}|>{\centering\arraybackslash}m{\dimexpr0.58\textwidth-6\tabcolsep-4\arrayrulewidth\relax}|>{\centering\arraybackslash}m{0.24\textwidth}|}
+\hline\textbf{Physik 9} & {\Large\bfseries Elektromagnetismus} & \rule{0pt}{17mm}\includegraphics[width=0.18\textwidth,height=13mm,keepaspectratio]{Material/ulf-merbold-gymnasium-greiz.png}\\\hline
+\multicolumn{3}{|>{\centering\arraybackslash}m{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\rule{0pt}{11mm}\Large\bfseries #1}\\\hline
+\end{tabular}\par\vspace{2mm}}
+
+\newcommand{\linie}{\noindent\rule{\linewidth}{.35pt}\par\vspace{3mm}}
+\newcommand{\feld}[2]{\begin{tikzpicture}[scale=.85,>=Stealth]\draw[thick] (0,0) circle (.20);\node at (0,0){#1};\node at (0,-1.15){#2};\end{tikzpicture}}
+% Schnitt durch eine Wicklung: Punkte und Kreuze zeigen die Bewegungsrichtung der Elektronen.
+\newcommand{\coil}[3]{\begin{tikzpicture}[scale=1.05,>=Stealth]\draw[thick] (-1.9,-.75) rectangle (1.9,.75);\foreach \x in {-1.35,-.45,.45,1.35}{\node[fill=white,inner sep=1pt] at (\x,.75){#1};\node[fill=white,inner sep=1pt] at (\x,-.75){#2};}\node at (0,-1.18){#3};\end{tikzpicture}}
+\newcommand{\turns}[2]{\begin{tikzpicture}[scale=.64]\draw[thick] (-1.6,-.65) rectangle (1.6,.65);\foreach \x in {#1}{\draw[thick] (\x,-.65)--(\x,.65);}\node at (0,-1.05){#2};\end{tikzpicture}}
+% U-Magnet und Leiterschleife: vorderes schräges Leiterstück liegt im Polspalt.
+\newcommand{\magnet}[4]{\begin{tikzpicture}[scale=.88,>=Stealth,baseline=(current bounding box.center)]
+\draw[thick,fill=gray!12] (-2,-1.2)--(-2,1.2)--(1.7,1.2)--(1.7,.72)--(-1.5,.72)--(-1.5,-.72)--(1.7,-.72)--(1.7,-1.2)--cycle;
+\node at (1.28,.96){\bfseries #1};\node at (1.28,-.96){\bfseries #2};
+\draw[very thick] (-.9,.42)--(.55,-.42)--(2.15,-.42)--(2.15,1.65)--(1.50,1.65);\draw[very thick] (-.9,.42)--(-.9,1.65)--(1.16,1.65);
+\fill[white] (1.1,1.53) rectangle (1.60,1.77);\draw (1.16,1.50)--(1.16,1.80) (1.50,1.55)--(1.50,1.75);\node[above] at (1.14,1.8){\scriptsize #3};\node[above] at (1.50,1.8){\scriptsize #4};
+\end{tikzpicture}}
+
+% Vektorgrafik nach den Vorlagen der Lorentzkraft-Animation.
+% Parameter: obere Magnetfarbe (s/n/?), elektrische Pole (p/m/?), Bewegungspfeil (l/r/0).
+\definecolor{polgruen}{HTML}{77AA53}\definecolor{polgruenseite}{HTML}{4E7C3D}\definecolor{polgruenoben}{HTML}{A5CC7A}
+\definecolor{polrot}{HTML}{DF625E}\definecolor{polrotseite}{HTML}{AC4745}\definecolor{polrotoben}{HTML}{F08C82}
+\definecolor{polgrau}{HTML}{C4CDD6}\definecolor{polgrauseite}{HTML}{8998A8}\definecolor{polgrauoben}{HTML}{E0E6EC}
+\definecolor{draht}{HTML}{233546}\definecolor{kraftrot}{HTML}{C51D32}\definecolor{plusrot}{HTML}{BC4545}\definecolor{minusblau}{HTML}{167AC6}
+\newcommand{\Lorentzbild}[3]{%
+\begin{tikzpicture}[x=0.014cm,y=-0.014cm,line join=round,line cap=round]
+\def\upper{#1}\def\pol{#2}\def\bewegung{#3}\def\S{s}\def\N{n}\def\P{p}\def\M{m}\def\L{l}\def\R{r}
+\ifx\upper\S\colorlet{up}{polgruen}\colorlet{ups}{polgruenseite}\colorlet{upt}{polgruenoben}\colorlet{lo}{polrot}\colorlet{los}{polrotseite}\colorlet{lot}{polrotoben}\def\upname{S}\def\loname{N}
+\else\ifx\upper\N\colorlet{up}{polrot}\colorlet{ups}{polrotseite}\colorlet{upt}{polrotoben}\colorlet{lo}{polgruen}\colorlet{los}{polgruenseite}\colorlet{lot}{polgruenoben}\def\upname{N}\def\loname{S}
+\else\colorlet{up}{polgrau}\colorlet{ups}{polgrauseite}\colorlet{upt}{polgrauoben}\colorlet{lo}{polgrau}\colorlet{los}{polgrauseite}\colorlet{lot}{polgrauoben}\def\upname{?}\def\loname{?}\fi\fi
+% Hintere Leitung und oberer Anschluss
+\draw[draht,line width=1.5pt] (300,234)--(300,23)--(363,58) (381,68)--(444,104)--(444,315);
+% Isometrischer Magnet, räumliche Projektion entspricht der Vorlage.
+\fill[lot] (152,352)--(104,325)--(462,325)--(510,352)--cycle;
+\fill[los] (104,249)--(152,276)--(152,414)--(104,387)--cycle;
+\fill[ups] (104,123)--(152,150)--(152,276)--(104,249)--cycle;
+\fill[upt] (152,150)--(104,123)--(462,123)--(510,150)--cycle;
+\fill[up] (152,150)--(510,150)--(510,205)--(224,205)--(224,276)--(152,276)--cycle;
+\fill[lo] (152,276)--(224,276)--(224,352)--(510,352)--(510,414)--(152,414)--cycle;
+\node[white,font=\sffamily\bfseries\Large] at (483,179) {\upname};
+\node[white,font=\sffamily\bfseries\Large] at (483,389) {\loname};
+\draw[draht,line width=1.5pt] (444,104)--(444,315);
+% Die Spannungsquelle: gleiche Striche bei unbekannter Polung, damit die Pole nicht verraten werden.
+\ifx\pol\P
+ \draw[draht,line width=1.5pt] (367,45)--(353,70) (383,59)--(375,74);
+ \node[plusrot,font=\sffamily\bfseries\large] at (351,28) {$+$};\node[minusblau,font=\sffamily\bfseries\large] at (402,64) {$-$};
+\else\ifx\pol\M
+ \draw[draht,line width=1.5pt] (365,50)--(358,64) (386,54)--(371,79);
+ \node[minusblau,font=\sffamily\bfseries\large] at (351,28) {$-$};\node[plusrot,font=\sffamily\bfseries\large] at (402,64) {$+$};
+\else
+ \draw[draht,line width=1.5pt] (367,47)--(355,68) (384,57)--(372,78);
+ \node[draht,font=\sffamily\bfseries\large] at (350,28) {?};\node[draht,font=\sffamily\bfseries\large] at (403,64) {?};\fi\fi
+% Der Stab liegt räumlich im Luftspalt; heller Glanz wie in den Vorlagen.
+\draw[draht,line width=5.7pt] (300,234)--(444,315);
+\draw[gray!35,line width=4.4pt] (300,234)--(444,315);
+\draw[white,line width=2.7pt] (300,234)--(444,315);
+\ifx\bewegung\L\draw[kraftrot,-{Stealth[length=4mm,width=3mm]},line width=2.2pt] (374,274)--(235,274);\fi
+\ifx\bewegung\R\draw[kraftrot,-{Stealth[length=4mm,width=3mm]},line width=2.2pt] (374,274)--(504,274);\fi
+\path (65,0) rectangle (545,425);
+\end{tikzpicture}}
+
+
+% Magnet um 90 Grad in der Bildebene gedreht; Tiefenprojektion bleibt erhalten.
+\newcommand{\LorentzDreh}[2]{%
+\begin{tikzpicture}[x=0.014cm,y=-0.014cm,line join=round,line cap=round]
+\def\upper{#1}\def\pol{#2}\def\S{s}\def\P{p}
+\ifx\upper\S\colorlet{up}{polgruen}\colorlet{ups}{polgruenseite}\colorlet{lo}{polrot}\colorlet{los}{polrotseite}\def\upname{S}\def\loname{N}
+\else\colorlet{up}{polrot}\colorlet{ups}{polrotseite}\colorlet{lo}{polgruen}\colorlet{los}{polgruenseite}\def\upname{N}\def\loname{S}\fi
+\draw[draht,line width=1.5pt] (270,220)--(270,15)--(303,33) (320,42)--(350,58)--(350,265);
+\fill[ups] (463,103)--(463,461)--(415,434)--(415,76)--cycle;
+\fill[ups] (463,461)--(408,461)--(360,434)--(415,434)--cycle;
+\fill[ups] (408,461)--(408,175)--(360,148)--(360,434)--cycle;
+\fill[ups] (408,175)--(337,175)--(289,148)--(360,148)--cycle;
+\fill[ups] (337,175)--(337,103)--(289,76)--(289,148)--cycle;
+\fill[ups] (337,103)--(463,103)--(415,76)--(289,76)--cycle;
+\fill[los] (337,103)--(337,175)--(289,148)--(289,76)--cycle;
+\fill[los] (337,175)--(261,175)--(213,148)--(289,148)--cycle;
+\fill[los] (261,175)--(261,461)--(213,434)--(213,148)--cycle;
+\fill[los] (261,461)--(199,461)--(151,434)--(213,434)--cycle;
+\fill[los] (199,461)--(199,103)--(151,76)--(151,434)--cycle;
+\fill[los] (199,103)--(337,103)--(289,76)--(151,76)--cycle;
+\fill[up] (463,103)--(463,461)--(408,461)--(408,175)--(337,175)--(337,103)--cycle;
+\fill[lo] (337,103)--(337,175)--(261,175)--(261,461)--(199,461)--(199,103)--cycle;
+\node[white,font=\sffamily\bfseries\Large] at (430,430) {\upname};
+\node[white,font=\sffamily\bfseries\Large] at (228,430) {\loname};
+\draw[draht,line width=1.5pt] (350,58)--(350,265);
+\ifx\pol\P
+ \draw[draht,line width=1.5pt] (307,23)--(295,44) (322,35)--(315,48);
+ \node[plusrot,font=\sffamily\bfseries\large] at (290,7) {$+$};\node[minusblau,font=\sffamily\bfseries\large] at (338,42) {$-$};
+\else
+ \draw[draht,line width=1.5pt] (304,28)--(298,40) (324,31)--(312,52);
+ \node[minusblau,font=\sffamily\bfseries\large] at (290,7) {$-$};\node[plusrot,font=\sffamily\bfseries\large] at (338,42) {$+$};\fi
+\draw[draht,line width=5.7pt] (270,220)--(350,265);
+\draw[gray!35,line width=4.4pt] (270,220)--(350,265);
+\draw[white,line width=2.7pt] (270,220)--(350,265);
+\path (65,-12) rectangle (545,470);
+\end{tikzpicture}}
+
+\newcommand{\GreizkopfLorentz}{%
+\begin{tabular}{|>{\centering\arraybackslash}m{0.18\textwidth}|>{\centering\arraybackslash}m{\dimexpr0.58\textwidth-6\tabcolsep-4\arrayrulewidth\relax}|>{\centering\arraybackslash}m{0.24\textwidth}|}
+\hline\textbf{Physik 9} & {\Large\bfseries Elektromagnetismus} & \rule{0pt}{17mm}\includegraphics[width=0.18\textwidth,height=13mm,keepaspectratio]{Material/ulf-merbold-gymnasium-greiz.png}\\\hline
+\multicolumn{3}{|>{\centering\arraybackslash}m{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\rule{0pt}{11mm}\Large\bfseries Kraftwirkung im Magnetfeld}\\\hline
+\end{tabular}\par\vspace{2mm}}
+
+
+% Schematischer Stromkreis: kontinuierliche Schraubenlinie, konstante Spulenlänge.
+% #1 Windungszahl, #2 Stromstärke, #3 Kern (0/1), #4 Nummer.
+\newcommand{\Vergleichsspule}[4]{%
+\begin{tikzpicture}[x=1cm,y=1cm,baseline=(current bounding box.north),line join=round,line cap=round]
+\draw[line width=.6pt] (0,0)--(0,.61) (0,.99)--(0,1.52)--(1.62,1.52);
+\draw[line width=.6pt] (1.98,1.52)--(3.55,1.52)--(3.55,0)--(3.13,0);
+\draw[line width=.6pt] (.42,0)--(0,0);
+\draw[fill=white,line width=.6pt] (0,.8) circle (.19);\node[font=\footnotesize] at (0,.8){A};
+\draw[fill=white,line width=.5pt] (1.64,1.52) circle (.045) (1.96,1.52) circle (.045);
+\node[font=\footnotesize,anchor=west] at (.12,1.24) {$I=#2\,\mathrm{A}$};
+\node[font=\footnotesize\bfseries] at (1.79,.61) {Spule #4};
+\ifnum#3=1 \fill[gray!35] (.42,-.30) rectangle (3.13,-.06);\node[font=\scriptsize,anchor=west] at (.42,.30){Eisenkern};\fi
+% Eine Helix als durchgehende Linie: Blick von der Seite, Windungszahl zählbar.
+\draw[line width=.65pt] (.42,0) -- (.50,0)
+ plot[domain=0:#1,samples=\numexpr#1*28+1\relax,variable=\t] ({.50+2.55*\t/#1+.30*sin(360*\t)},{.20*(cos(360*\t)-1)}) -- (3.13,0);
+\end{tikzpicture}}
+
+\newcommand{\SpulenAntwort}{%
+\par\vspace{1mm}\noindent\hfill\fbox{\rule{0pt}{7mm}\hspace{58mm}}\hfill\null\par\vspace{-1mm}
+\noindent\textbf{Begründung:}\par\vspace{1mm}
+\noindent\rule{\linewidth}{.35pt}\par\vspace{1mm}
+\noindent\rule{\linewidth}{.35pt}\par\vspace{0mm}}
+
+
+% Seitenansicht eines geraden Leiters. Feldkreis liegt in einer zur Leiterachse senkrechten Ebene.
+\newcommand{\Seitenleiter}[2]{%
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,baseline=(current bounding box.center)]
+\useasboundingbox (-2.05,-2.05) rectangle (2.05,2.05);
+\begin{scope}[rotate=#1]
+\def\modus{#2}\def\F{feld}\def\U{up}
+\ifx\modus\F
+% Rückseite der Feldlinien hinter dem Leiter.
+\draw[line width=.7pt] (1.38,0) arc[start angle=0,end angle=180,x radius=1.38,y radius=.43];
+\draw[line width=.7pt] (1.02,0) arc[start angle=0,end angle=180,x radius=1.02,y radius=.32];
+\fi
+\filldraw[fill=gray!20,draw=black,line width=.6pt] (-.13,-1.65) rectangle (.13,1.65);
+\draw[fill=gray!35,line width=.6pt] (0,1.65) ellipse (.13 and .045);
+\ifx\modus\F
+% Vorderseite mit einheitlicher Strichstärke; der Pfeil ist Teil der Linie.
+\foreach \rx/\ry in {1.38/.43,1.02/.32}{%
+\draw[line width=.7pt] ({\rx*cos(180)},{\ry*sin(180)}) arc[start angle=180,end angle=220,x radius=\rx,y radius=\ry];
+\draw[-{Stealth[length=2.3mm]},line width=.7pt] ({\rx*cos(220)},{\ry*sin(220)}) arc[start angle=220,end angle=320,x radius=\rx,y radius=\ry];
+\draw[line width=.7pt] ({\rx*cos(320)},{\ry*sin(320)}) arc[start angle=320,end angle=360,x radius=\rx,y radius=\ry];}
+\fi
+% Beschriftete elektrische Pole; in der Umkehraufgabe bleiben beide offen.
+\ifx\modus\F
+\node[draw,fill=white,minimum size=5mm,inner sep=0pt] at (-.45,1.43) {};
+\node[draw,fill=white,minimum size=5mm,inner sep=0pt] at (-.45,-1.43) {};
+\else\ifx\modus\U
+\node[fill=white,inner sep=1pt,font=\bfseries] at (-.40,1.46) {$+$};
+\node[fill=white,inner sep=1pt,font=\bfseries] at (-.40,-1.46) {$-$};
+\else
+\node[fill=white,inner sep=1pt,font=\bfseries] at (-.40,1.46) {$-$};
+\node[fill=white,inner sep=1pt,font=\bfseries] at (-.40,-1.46) {$+$};
+\fi\fi
+\end{scope}
+\end{tikzpicture}}
+\newcommand{\Querschnitt}[1]{%
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,baseline=(current bounding box.center)]
+\useasboundingbox (-1.9,-1.8) rectangle (1.9,1.8);
+\def\typ{#1}\def\F{feld}
+\ifx\typ\F
+\foreach \r in {.88,1.35}{\draw[line width=.7pt] (0,0) circle (\r);\draw[-{Stealth[length=2.3mm]},line width=1pt] ({\r*cos(55)},{\r*sin(55)}) arc[start angle=55,end angle=125,radius=\r];}
+\draw[fill=gray!12,line width=.7pt] (0,0) circle (.32);
+\else
+\draw[fill=gray!12,line width=.7pt] (0,0) circle (.32);\fill (0,0) circle (.055);
+\fi
+\end{tikzpicture}}
+
+\begin{document}
+\kopf{1. Magnetfeld eines geraden Leiters}
+\textbf{1. Ørsted-Versuch}\par
+Ein stromdurchflossener Leiter verläuft zwischen zwei Magnetnadeln. Eine Magnetnadel befindet sich oberhalb, die andere unterhalb des Leiters. Skizziere das Magnetfeld um den Leiter mit Richtungspfeilen. Zeichne in beide Kreise die Ausrichtung der Magnetnadeln ein und kennzeichne ihre Nordpole mit $\mathrm{N}$. Das Magnetfeld des Leiters bestimmt die Ausrichtung; das Erdmagnetfeld wird vernachlässigt.\par
+\vspace{1mm}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,scale=.9,line cap=round,line join=round]
+% Schematische Schrägansicht: beide Nadelachsen liegen auf unterschiedlichen Höhen über derselben Leiterachse.
+\coordinate (unten) at (-1.6,-1.25);\coordinate (untenLeiter) at (-1.6,-.18);
+\coordinate (oben) at (1.55,-.12);\coordinate (obenLeiter) at (1.55,-1.20);
+\draw[dashed,gray,line width=.6pt] (oben)--(obenLeiter) (untenLeiter)--(unten);
+% Gerader Leiter von hinten links nach vorn rechts.
+\draw[gray!65,line width=8pt] (-3.15,.33)--(3.05,-1.70);
+\draw[gray!23,line width=5.5pt] (-3.15,.33)--(3.05,-1.70);
+\node[font=\large\bfseries] at (-3.50,.52) {$-$};\node[font=\large\bfseries] at (3.40,-1.92) {$+$};
+% Horizontale Kreisscheiben erscheinen in der Schrägansicht als Ellipsen.
+\draw[fill=white,line width=.8pt] (oben) ellipse [x radius=.58,y radius=.31];
+\draw[fill=white,line width=.8pt] (unten) ellipse [x radius=.58,y radius=.31];
+\fill (oben) circle (.025);\fill (unten) circle (.025);
+\draw[-{Stealth[length=2mm]},thin] (-4.2,-2.0)--(-2.10,-1.40);
+\node[anchor=east,align=left,font=\small] at (-4.22,-2.0) {Magnetnadel\\unterhalb des Leiters};
+\draw[-{Stealth[length=2mm]},thin] (3.20,.85)--(2.07,.08);
+\node[anchor=west,align=left,font=\small] at (3.23,.85) {Magnetnadel\\oberhalb des Leiters};
+\end{tikzpicture}
+\end{center}
+\textbf{2. Magnetfeld eines geraden Leiters – Seitenansicht}\par
+a) und b) Skizziere die Magnetfeldlinien mit Richtungspfeilen.\par
+c) Bestimme die elektrischen Pole des Leiters und trage sie in die Kästchen ein.\par
+\vspace{2mm}
+\noindent\begin{tabularx}{\textwidth}{>{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X}
+\textbf{a)} & \textbf{b)} & \textbf{c)} \\
+\Seitenleiter{30}{up} & \Seitenleiter{-55}{down} & \Seitenleiter{0}{feld}\\
+\end{tabularx}\par
+\textbf{3. Magnetfeld eines geraden Leiters – Querschnitt}\par
+Die Blickrichtung verläuft entlang des Leiters.\par
+a) Der Punkt zeigt die Bewegungsrichtung der Elektronen. Skizziere die Feldlinien mit Richtungspfeilen.\par
+b) Bestimme die Bewegungsrichtung der Elektronen und ergänze das passende Dartpfeilsymbol.\par
+\vspace{1mm}
+\begin{center}\begin{tabular}{cc}
+\textbf{a)} \Querschnitt{teilchen} & \hspace{18mm}\textbf{b)} \Querschnitt{feld}\\
+\end{tabular}\end{center}
+\newpage
+\kopf{2. Magnetfeld einer Leiterschleife}
+Die Punkte $P_1$ und $P_2$ markieren zwei Stellen an der Leiterschleife.\par
+\vspace{2mm}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round,>=Stealth,scale=1.05]
+% Eine einzelne geneigte Leiterschleife mit zwei getrennten Anschlussenden.
+\begin{scope}
+\draw[line width=2.2pt,gray!70] ({1.55*cos(-65)},{2.15*sin(-65)}) arc[start angle=-65,end angle=245,x radius=1.55,y radius=2.15];
+\coordinate (rechts) at ({1.55*cos(-65)},{2.15*sin(-65)});
+\coordinate (links) at ({1.55*cos(245)},{2.15*sin(245)});
+\coordinate (P1) at (-1.55,0);
+\coordinate (P2) at (1.55,0);
+\end{scope}
+% Senkrechte Anschlussstücke unterhalb der Schleife.
+\draw[line width=2.2pt,gray!70] (links) -- (links |- 0,-3.15);
+\draw[line width=2.2pt,gray!70] (rechts) -- (rechts |- 0,-3.15);
+\node[font=\Large,below] at (links |- 0,-3.15) {$-$};
+\node[font=\Large,below] at (rechts |- 0,-3.15) {$+$};
+\fill (P1) circle (2.1pt);\fill (P2) circle (2.1pt);
+\node[font=\large,anchor=east,xshift=-2mm] at (P1) {$P_1$};
+\node[font=\large,anchor=west,xshift=2mm] at (P2) {$P_2$};
+\end{tikzpicture}
+\end{center}
+\vspace{1mm}
+\textbf{1.} Skizziere bei $P_1$ und $P_2$ jeweils eine Magnetfeldlinie um den Leiter mit Richtungspfeil.\par
+\textbf{2.} Erkläre mithilfe der Feldrichtungen, wie das Magnetfeld im Inneren der Leiterschleife zustande kommt.\par
+\vspace{2mm}\linie\linie\linie
+\textbf{3.} Erkläre, wie du aus mehreren Leiterschleifen eine Spule aufbauen kannst. Beschreibe, wie sich die mehreren Windungen auf das Magnetfeld im Inneren der Spule auswirken.\par
+\vspace{2mm}\linie\linie\linie\linie\linie\linie
+\newpage
+\kopf{3. Magnetpole einer Spule}
+\textbf{1. Magnetpole bestimmen}\par
+Bestimme bei beiden Spulen den Nordpol und den Südpol. Trage $\mathrm{N}$ und $\mathrm{S}$ in die Kästchen ein. Zeichne jeweils die Richtung des Magnetfeldes im Inneren der Spule mit einem Pfeil ein.\par
+\vspace{4mm}
+\begin{center}
+\begin{minipage}[t]{.46\textwidth}
+\centering\textbf{a)}\par\vspace{5mm}
+\begin{tikzpicture}
+\node[inner sep=0] at (0,0) {\includegraphics[width=57mm]{Material/Spulen_Grafiken/spule_kern.pdf}};
+\node[draw,minimum size=9mm] at (-3.35,.8) {};\node[draw,minimum size=9mm] at (3.35,.8) {};
+\node[font=\Large] at (-2.08,-1.92) {$+$};\node[font=\Large] at (2.08,-1.92) {$-$};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{.46\textwidth}
+\centering\textbf{b)}\par\vspace{1mm}
+\begin{tikzpicture}
+\node[inner sep=0] at (0,0) {\includegraphics[height=53mm]{Material/Spulen_Grafiken/spule_senkrecht.pdf}};
+\node[draw,minimum size=9mm] at (-.65,3.10) {};\node[draw,minimum size=9mm] at (-.65,-3.10) {};
+\node[font=\Large] at (1.72,2.38) {$+$};\node[font=\Large] at (1.72,-2.38) {$-$};
+\end{tikzpicture}
+\end{minipage}
+\end{center}
+\vspace{5mm}
+\textbf{2. Umkehraufgabe: Elektrische Pole bestimmen}\par
+Der Nordpol und der Südpol der Spule sind vorgegeben. Bestimme die elektrischen Pole der Spannungsquelle und trage $+$ und $-$ an den Anschlüssen ein. Zeichne die Richtung der Ladungsträgerbewegung in den Leiter ein.\par
+\vspace{5mm}
+\begin{center}
+\begin{tikzpicture}
+\node[inner sep=0] at (0,0) {\includegraphics[width=66mm]{Material/Spulen_Grafiken/spule_kupfer_eisenkern.pdf}};
+\node[font=\Large\bfseries] at (-4.2,.9) {S};\node[font=\Large\bfseries] at (4.2,.9) {N};
+\node[draw,minimum size=9mm] at (-2.27,-1.99) {};\node[draw,minimum size=9mm] at (2.27,-1.99) {};
+\end{tikzpicture}
+\end{center}
+\newpage
+\kopf{4. Stärke des Spulenfeldes}
+Vergleiche jeweils die beiden Versuchsaufbauten. Benenne die veränderte Größe. Entscheide, bei welchem Aufbau die magnetische Flussdichte im Inneren der Spule größer ist, und begründe deine Entscheidung.\par
+\vspace{2mm}
+\textbf{1.}\par
+\begin{center}
+\begin{tabular}{cc}
+\textbf{a)} & \textbf{b)} \\
+\includegraphics[height=60mm,keepaspectratio]{bilder/Versuch_1a.jpg} & \hspace{15mm}\includegraphics[height=60mm,keepaspectratio]{bilder/Versuch_1b.jpg}\\
+\end{tabular}
+\end{center}
+\vspace{-2mm}\linie\linie\linie
+\textbf{2.}\par
+\begin{center}
+\begin{tabular}{cc}
+\textbf{a)} & \textbf{b)} \\
+\includegraphics[height=60mm,keepaspectratio]{bilder/Versuch_2a.jpg} & \hspace{15mm}\includegraphics[height=60mm,keepaspectratio]{bilder/Versuch_2b.jpg}\\
+\end{tabular}
+\end{center}
+\vspace{-2mm}\linie\linie\linie
+\newpage
+\GreizkopfLorentz
+\textbf{1.} Zeichne die Richtung der Ladungsträgerbewegung, des Magnetfeldes und der Lorentzkraft ein. Bestimme bei den Umkehraufgaben die fehlenden Pole.\par
+Der rote Pfeil zeigt, sofern vorhanden, die Bewegungsrichtung des Leiterstabs.\par
+\vspace{1mm}
+\begin{center}
+\begin{tabular}{cc}
+\textbf{a)} \Lorentzbild{s}{p}{0} & \textbf{b)} \Lorentzbild{s}{m}{0}\\[-2mm]
+\textbf{c)} \LorentzDreh{n}{p} & \textbf{d)} \LorentzDreh{n}{m}\\[-2mm]
+\textbf{e)} \Lorentzbild{?}{p}{r} & \textbf{f)} \Lorentzbild{n}{?}{l}\\
+\end{tabular}
+\end{center}
+\newpage
+\kopf{6. Lautsprecher}
+Nutze den Text und die Abbildungen für deine Antworten.\par
+\vspace{1mm}
+\begin{center}
+\begin{minipage}{.48\textwidth}\centering
+\includegraphics[width=\linewidth,height=49mm,keepaspectratio]{Material/Lautsprecher_Raumansicht_beschriftet.pdf}\\[-1mm]
+{\small Räumliche Darstellung}
+\end{minipage}\hfill
+\begin{minipage}{.49\textwidth}\centering
+\includegraphics[width=\linewidth,height=49mm,keepaspectratio]{Material/Lautsprecher_Schnitt_Schueler.pdf}\\[-1mm]
+{\small Schematische Schnittdarstellung}
+\end{minipage}
+\end{center}
+\textbf{Information:} Die Spule befindet sich im Magnetfeld eines Dauermagneten und ist mit der Membran verbunden. Fließt Strom durch die Spule, wirkt im Magnetfeld eine Kraft auf sie. Die Spule bewegt sich und nimmt die Membran mit. Ändert sich die Stromrichtung, ändert sich auch die Kraftrichtung. So schwingt die Membran und versetzt die Luft in Schwingung: Schall entsteht. Die Aufhängung und die Luft dämpfen die Bewegung.\par
+\vspace{1mm}
+\textbf{1.} Erkläre, wie das elektrische Tonsignal die Membran in Bewegung versetzt und Schall erzeugt.\par
+\vspace{1mm}\linie\linie\linie
+\textbf{2.} Beurteile, ob der Lautsprecher mit einem dauerhaft gleichbleibenden Gleichstrom einen anhaltenden Ton erzeugen kann. Begründe und unterscheide dabei das Einschalten und den Zustand nach dem Abklingen der Bewegung.\par
+\vspace{1mm}\linie\linie\linie\linie
+\end{document}
