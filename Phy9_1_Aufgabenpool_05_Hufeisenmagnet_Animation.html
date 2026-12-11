@@ -4,8 +4,23 @@
  .home{background:white;border:1px solid #c6d2dc;border-radius:.55em;padding:.45em .75em;color:#163856;text-decoration:none;white-space:nowrap}
 .stage{cursor:pointer;text-align:left;font-family:inherit;border-left:0;border-right:0;border-bottom:0}.stage:focus-visible{outline:3px solid #163856;outline-offset:2px}.stage:hover{filter:brightness(.96)}</style>
 <main><header><a class="home" id="home" href="Phy9_Magnetfelder_Hilfen_Musterloesungen.html">← Übersicht</a><h1>Die Linke-Hand-Regel</h1><nav id="tabs" aria-label="Aufgaben"></nav></header>
-<article><h2 id="question"></h2><div class="views"><div><svg id="fig" viewBox="0 0 580 450" role="img"></svg></div><div><svg id="hand" viewBox="0 0 520 440" role="img"></svg></div></div><div id="stages"></div><p id="detail" aria-live="polite"></p></article>
-<footer><div class="buttons"><button id="reset">↺ Neustart</button><button id="back">← Zurück</button><button id="next">Weiter →</button><button id="play">▶ Abspielen</button></div><small>← → Schritte &nbsp; · &nbsp; 1–6 Aufgaben &nbsp; · &nbsp; F Vollbild</small></footer></main>
+<style>
+/* Kompakte Schrittnavigation neben der Darstellung. */
+footer[hidden]{display:none!important}
+.step-frame{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center}
+.step-frame .views{min-width:0;touch-action:pan-y}
+.step-nav{width:44px;height:52px;padding:0;border:1px solid #c8d4df;border-radius:10px;background:#fff;color:#173653;font-size:32px;line-height:1;cursor:pointer}
+.step-nav:hover:not(:disabled){background:#e8f3fa;border-color:#087bb9}
+.step-nav:focus-visible{outline:3px solid #087bb9;outline-offset:2px}
+.step-nav:disabled{opacity:.3;cursor:default}
+article.oersted-solo .views{grid-template-columns:minmax(0,1fr)}
+article.oersted-solo .panel+.panel{display:none}
+article.oersted-solo .panel:first-child .caption{display:none}
+article.oersted-solo #fig{display:block;width:100%;max-width:850px;margin:auto}
+@media(max-width:600px){.step-frame{grid-template-columns:36px minmax(0,1fr) 36px;gap:3px}.step-nav{width:36px;height:48px}}
+</style>
+<article><h2 id="question"></h2><div class="step-frame"><button class="step-nav step-prev" type="button" aria-label="Vorheriger Schritt">‹</button><div class="views"><div><svg id="fig" viewBox="0 0 580 450" role="img"></svg></div><div><svg id="hand" viewBox="0 0 520 440" role="img"></svg></div></div><button class="step-nav step-next" type="button" aria-label="Nächster Schritt">›</button></div><div id="stages"></div><p id="detail" aria-live="polite"></p></article>
+<footer hidden><div class="buttons"><button id="reset">↺ Neustart</button><button id="back">← Zurück</button><button id="next">Weiter →</button><button id="play">▶ Abspielen</button></div><small>← → Schritte &nbsp; · &nbsp; 1–6 Aufgaben &nbsp; · &nbsp; F Vollbild</small></footer></main>
 <script>
 if(location.protocol!=='file:')document.getElementById('home').href='index.html';
 const $=id=>document.getElementById(id), colors=['#28802f','#087bb9','#c51d32'],bg=['#edf7ec','#ebf6fd','#fff0f2'];
@@ -271,4 +286,36 @@ $('next').onclick=()=>{stop();move(1)};$('back').onclick=()=>{stop();move(-1)};$
 $('play').onclick=()=>{if(timer)return stop();if(n===3){n=0;lastStage=0;}$('play').textContent='Ⅱ Pause';timer=setInterval(()=>move(1),4500);move(1)};
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'||e.key===' '){e.preventDefault();stop();move(e.key==='ArrowLeft'?-1:1)}else if(/^[1-6]$/.test(e.key))select(+e.key-1);else if(e.key.toLowerCase()==='f')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()});
 const requested=Number(new URLSearchParams(location.search).get('fall'));select(requested>=1&&requested<=6?requested-1:0);
-$('stages').addEventListener('click',e=>{const b=e.target.closest('button[data-step]');if(!b)return;stop();n=Number(b.dataset.step);render()});</script></html>
+$('stages').addEventListener('click',e=>{const b=e.target.closest('button[data-step]');if(!b)return;stop();n=Number(b.dataset.step);render()});</script><script>
+(() => {
+  const frame = document.querySelector('.step-frame');
+  const previous = frame.querySelector('.step-prev');
+  const next = frame.querySelector('.step-next');
+  const oldPrevious = document.getElementById('back');
+  const oldNext = document.getElementById('next');
+  const sync = () => { previous.disabled = oldPrevious.disabled; next.disabled = oldNext.disabled; };
+  previous.addEventListener('click', () => oldPrevious.click());
+  next.addEventListener('click', () => oldNext.click());
+  new MutationObserver(sync).observe(oldPrevious, {attributes:true, attributeFilter:['disabled']});
+  new MutationObserver(sync).observe(oldNext, {attributes:true, attributeFilter:['disabled']});
+  sync();
+  for (const button of [previous, next]) button.addEventListener('keydown', event => {
+    if ([' ', 'ArrowLeft', 'ArrowRight'].includes(event.key)) event.stopPropagation();
+  });
+  let start = null;
+  const view = frame.querySelector('.views');
+  view.addEventListener('touchstart', event => {
+    if (event.touches.length === 1) start = {x:event.touches[0].clientX, y:event.touches[0].clientY};
+    else start = null;
+  }, {passive:true});
+  view.addEventListener('touchend', event => {
+    if (!start || !event.changedTouches.length) return;
+    const dx = event.changedTouches[0].clientX - start.x;
+    const dy = event.changedTouches[0].clientY - start.y;
+    start = null;
+    if (Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 1.3) (dx < 0 ? oldNext : oldPrevious).click();
+  }, {passive:true});
+  view.addEventListener('touchcancel', () => { start = null; }, {passive:true});
+})();
+</script>
+</html>

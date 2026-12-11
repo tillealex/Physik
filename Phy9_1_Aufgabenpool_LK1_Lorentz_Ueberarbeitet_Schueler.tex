@@ -187,8 +187,8 @@ Ein stromdurchflossener Leiter verläuft zwischen zwei Magnetnadeln. Eine Magnet
 \begin{center}
 \begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,scale=.9,line cap=round,line join=round]
 % Schematische Schrägansicht: beide Nadelachsen liegen auf unterschiedlichen Höhen über derselben Leiterachse.
-\coordinate (unten) at (-1.6,-1.25);\coordinate (untenLeiter) at (-1.6,-.18);
-\coordinate (oben) at (1.55,-.12);\coordinate (obenLeiter) at (1.55,-1.20);
+\coordinate (oben) at (-1.6,.58);\coordinate (obenLeiter) at (-1.6,-.18);
+\coordinate (unten) at (1.55,-1.97);\coordinate (untenLeiter) at (1.55,-1.20);
 \draw[dashed,gray,line width=.6pt] (oben)--(obenLeiter) (untenLeiter)--(unten);
 % Gerader Leiter von hinten links nach vorn rechts.
 \draw[gray!65,line width=8pt] (-3.15,.33)--(3.05,-1.70);
@@ -198,10 +198,10 @@ Ein stromdurchflossener Leiter verläuft zwischen zwei Magnetnadeln. Eine Magnet
 \draw[fill=white,line width=.8pt] (oben) ellipse [x radius=.58,y radius=.31];
 \draw[fill=white,line width=.8pt] (unten) ellipse [x radius=.58,y radius=.31];
 \fill (oben) circle (.025);\fill (unten) circle (.025);
-\draw[-{Stealth[length=2mm]},thin] (-4.2,-2.0)--(-2.10,-1.40);
-\node[anchor=east,align=left,font=\small] at (-4.22,-2.0) {Magnetnadel\\unterhalb des Leiters};
-\draw[-{Stealth[length=2mm]},thin] (3.20,.85)--(2.07,.08);
-\node[anchor=west,align=left,font=\small] at (3.23,.85) {Magnetnadel\\oberhalb des Leiters};
+\draw[-{Stealth[length=2mm]},thin] (-4.2,1.35)--(-2.10,.77);
+\node[anchor=east,align=left,font=\small] at (-4.22,1.35) {Magnetnadel\\oberhalb des Leiters};
+\draw[-{Stealth[length=2mm]},thin] (3.20,-2.62)--(2.07,-2.08);
+\node[anchor=west,align=left,font=\small] at (3.23,-2.62) {Magnetnadel\\unterhalb des Leiters};
 \end{tikzpicture}
 \end{center}
 \textbf{2. Magnetfeld eines geraden Leiters – Seitenansicht}\par
